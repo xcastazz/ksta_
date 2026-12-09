@@ -126,9 +126,9 @@ Se le entrega una guía en PDF con capturas.
 | `ivbags` | IV Bags | ivbagss.com | Repo `xcastazz/ivbags`. Usa Supabase Storage. |
 | `catalogotec` | Catálogo | catalogo.jc-casta00.workers.dev | Repo `xcastazz/catalogo`. |
 | MAAK | Transportadora MAAK | kstastudio.com/propuestas/maak | Vista previa con camión 3D. Precio acordado: $600.000. |
-| ASISST | Software (posible sociedad) | — | Solo documento de requerimientos en PDF. |
+| `ASSIST/asisst-web` | ASISST (seguridad y salud en el trabajo + contabilidad + jurídico, Bogotá) | asisst.jc-casta00.workers.dev | Repo privado `xcastazz/asisst-web`. Colores y letra del manual de identidad (azul #29abe2, verde #8cc63f, naranja #e68563, morado #8053b4; Montserrat). Servicios jurídicos tomados de Soluciones Legales. Carpetas de servicios que se abren de lado, chequeo de 30 s que llega al formulario, botones con esquina cortada como la A del logo. D1 `asisst-db` + panel `/admin/` (contraseña en `Proyectos/.asisst-admin-pass.txt`). La carpeta `ASSIST/ASSIST-PRUEBA` es de pruebas del dueño: no tocar. Pendiente: correo de contacto y dominio. |
 
-> **Repositorios:** todos los proyectos están en GitHub (`xcastazz`); los de clientes son **privados**. En otro computador: `git clone https://github.com/xcastazz/<repo>.git` dentro de `Documents/Proyectos/`. No van en git: `node_modules`, `.wrangler`, el material de clientes (`_cliente/`, `material/`, `original.mp4`), los clips y renders de `csl-video` (`public/clips`, `out`, `tmp`, `whisper.cpp`) ni las contraseñas de los paneles (archivos locales `Proyectos/.csl-admin-pass.txt` y `Proyectos/.laura-buzon-pass.txt`, y *secrets* en Cloudflare). Para volver a generar los clips de los reels hace falta el material original del cliente.
+> **Repositorios:** todos los proyectos están en GitHub (`xcastazz`); los de clientes son **privados**. En otro computador: `git clone https://github.com/xcastazz/<repo>.git` dentro de `Documents/Proyectos/`. No van en git: `node_modules`, `.wrangler`, el material de clientes (`_cliente/`, `material/`, `original.mp4`), los clips y renders de `csl-video` (`public/clips`, `out`, `tmp`, `whisper.cpp`) ni las contraseñas de los paneles (archivos locales `Proyectos/.csl-admin-pass.txt`, `Proyectos/.laura-buzon-pass.txt` y `Proyectos/.asisst-admin-pass.txt`, y *secrets* en Cloudflare). Para volver a generar los clips de los reels hace falta el material original del cliente.
 
 ---
 
@@ -142,7 +142,8 @@ Herramientas de línea de comandos que se usan (se instalan con `npm i --no-save
 - `puppeteer-core` + `ws` con el Chrome instalado (`C:/Program Files/Google/Chrome/Application/chrome.exe`): capturas, PDFs desde HTML y revisión de páginas.
 - `ffmpeg-static`: cortar videos, sacar fotogramas, normalizar audio.
 - `sharp`: recortar, quitar fondos (por ejemplo el logo dorado de Soluciones Legales), dar color a las fotos.
-- `pdfjs-dist`, `pdf-to-img` y `mammoth`: leer PDFs y Word del cliente.
+- `pdfjs-dist`, `pdf-to-img` y `mammoth`: leer PDFs y Word del cliente (con pdfjs también se sacan las fotos incrustadas de un brochure a tamaño original).
+- `axe-core` (inyectado con puppeteer): revisión automática de accesibilidad. Además, cada página nueva pasa una prueba funcional con puppeteer: errores de consola, desborde horizontal, tamaño de botones, menús, formularios (validaciones y envío real que luego se borra) y panel protegido.
 - `potrace` + `opentype.js`: convertir un alfabeto dibujado a mano en una fuente `.otf`.
 - `@huggingface/transformers` (whisper-small) o `whisper.cpp` (vía `@remotion/install-whisper-cpp`): transcribir audios.
 - Para descargar carpetas públicas de Google Drive sin Python: leer `drive.google.com/embeddedfolderview?id=ID` y bajar cada archivo de `drive.usercontent.google.com/download?id=ID&export=download&confirm=t`.
