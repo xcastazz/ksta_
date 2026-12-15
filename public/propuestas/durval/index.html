@@ -3,245 +3,184 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>Inversiones Durval S.A.S · Repuestos, lubricantes y accesorios para motos en Chigorodó</title>
-<meta name="description" content="Repuestos para todo tipo de motos, lubricantes y accesorios en Chigorodó, Antioquia. Dinos tu moto y la pieza y te confirmamos por WhatsApp.">
-<meta name="theme-color" content="#0B0B0B">
-<link rel="icon" href="logo-blanco.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@800;900&family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="durval.css?v=5">
+<meta name="robots" content="noindex">
+<title>Inversiones Durval S.A.S · Catálogo de repuestos para moto · Chigorodó</title>
+<meta name="description" content="Almacén multimarca de repuestos, lubricantes y accesorios para moto en Chigorodó. Busca tu repuesto y cotízalo por WhatsApp.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="logo-negro.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="durval.css?v=11">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
-<a class="saltar" href="#buscar">Saltar al buscador</a>
+<a class="saltar" href="#catalogo">Ir al catálogo</a>
 
 <aside class="cinta" aria-label="Aviso de vista previa">
-  <span>Vista previa hecha por <b>KstaStudio_</b> para Inversiones Durval S.A.S. Los datos marcados "por confirmar" se completan con el negocio.</span>
+  Vista previa de KstaStudio_ para Inversiones Durval S.A.S. Productos y precios de ejemplo.
+  <a href="admin/">Ver el panel del negocio</a>
 </aside>
 
-<header class="top" id="top">
-  <a class="marca" href="#inicio" aria-label="DURVAL S.A.S Almacén multimarca de repuestos, ir al inicio">
-    <img class="logo" src="logo-negro.svg" alt="" width="64" height="60">
-    <span class="marca-txt"><b>DURVAL S.A.S</b><small>Almacén multimarca de repuestos</small></span>
-  </a>
-  <nav id="nav" aria-label="Secciones">
-    <a href="#despiece">Repuestos</a>
-    <a href="#lubricantes">Lubricantes</a>
-    <a href="#accesorios">Accesorios</a>
-    <a href="#pedir">Cómo pedir</a>
-    <a href="#ubicacion">Ubicación</a>
-  </nav>
-  <a class="btn btn-wa btn-chico js-wa" href="#" aria-label="WhatsApp" data-msg="Hola Durval, quiero preguntar por un repuesto."><svg class="i"><use href="#i-whatsapp-logo"/></svg><span>WhatsApp</span></a>
-  <button class="menu" id="menuBtn" aria-expanded="false" aria-controls="nav"><svg class="i"><use href="#i-list"/></svg><span class="sr">Menú</span></button>
+<header class="barra">
+  <div class="barra-in">
+    <a class="marca" href="#inicio"><img src="logo-negro.svg" alt="" width="40" height="40"><span>Durval</span></a>
+    <nav class="menu" aria-label="Secciones">
+      <a href="#moto">La moto</a>
+      <a href="#catalogo">Catálogo</a>
+      <a href="#lubricantes">Lubricantes</a>
+      <a href="#ubicacion">Dónde estamos</a>
+    </nav>
+    <button class="bolsa" id="abrirLista" type="button" aria-label="Ver mi lista de cotización">
+      <svg aria-hidden="true"><use href="#i-shopping-bag"/></svg><span id="cuenta">0</span>
+    </button>
+  </div>
 </header>
 
 <main>
-  <!-- PORTADA: la carretera y el buscador. Lo primero que necesita el motociclista es saber si tienen su pieza. -->
-  <section class="hero" id="inicio" aria-labelledby="h1">
-    <div class="via" aria-hidden="true"><i></i></div>
-    <div class="franjas" aria-hidden="true"><span></span><span></span></div>
-    <div class="ancho hero-grid">
-      <div class="hero-txt">
-        <p class="lugar"><svg class="i"><use href="#i-map-pin"/></svg>Chigorodó, Antioquia</p>
-        <img class="hero-logo" src="logo-negro.svg" alt="Logo de Inversiones Durval S.A.S: laurel verde" width="200" height="190">
-        <h1 id="h1"><span>Almacén</span> <span class="verde">multimarca</span></h1>
-        <p class="sub">Todo en repuestos para tu moto</p>
-        <p class="lead">¿Buscas un repuesto? Escríbenos y te cotizamos al instante. Repuestos para todo tipo de motos, lubricantes y accesorios en Chigorodó.</p>
-        <ul class="pruebas">
-          <li><svg class="i"><use href="#i-wrench"/></svg>Repuestos</li>
-          <li><svg class="i"><use href="#i-drop"/></svg>Lubricantes</li>
-          <li><svg class="i"><use href="#i-shield-check"/></svg>Accesorios</li>
-        </ul>
+  <section class="escena" id="inicio" aria-label="Moto en 3D por partes">
+    <div class="pega" id="moto">
+      <canvas id="lienzo" aria-label="Moto en 3D. Toca una parte para ver sus repuestos."></canvas>
+
+      <div class="capa capa-portada" id="capaPortada">
+        <h1>Toda tu moto.<br><span>Pieza por pieza.</span></h1>
+        <p>Almacén multimarca de repuestos, lubricantes y accesorios en Chigorodó.</p>
+        <div class="acciones">
+          <a class="btn btn-verde" href="#catalogo">Ver el catálogo</a>
+          <button class="btn btn-linea" type="button" id="desarmar">Desarmar la moto</button>
+        </div>
       </div>
 
-      <!-- Buscador con forma de etiqueta de repuesto: agujero, referencia y código -->
-      <form class="etiqueta" id="buscar" aria-labelledby="hBuscar">
-        <svg class="sello-calidad" viewBox="0 0 200 200" role="img" aria-label="Sello: Calidad Durval">
-          <defs><path id="estrella" transform="translate(-6 -6)" d="M6 0l1.8 3.9 4.2.5-3.1 2.9.8 4.2L6 9.4 2.3 11.5l.8-4.2L0 4.4l4.2-.5z"/></defs>
-          <g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="94" stroke-width="5"/><circle cx="100" cy="100" r="62" stroke-width="3"/></g>
-          <g fill="currentColor"><use href="#estrella" x="167.5" y="139.0"/><use href="#estrella" x="155.2" y="155.2"/><use href="#estrella" x="139.0" y="167.5"/><use href="#estrella" x="120.2" y="175.3"/><use href="#estrella" x="100.0" y="178.0"/><use href="#estrella" x="79.8" y="175.3"/><use href="#estrella" x="61.0" y="167.5"/><use href="#estrella" x="44.8" y="155.2"/><use href="#estrella" x="32.5" y="139.0"/><use href="#estrella" x="32.5" y="61.0"/><use href="#estrella" x="44.8" y="44.8"/><use href="#estrella" x="61.0" y="32.5"/><use href="#estrella" x="79.8" y="24.7"/><use href="#estrella" x="100.0" y="22.0"/><use href="#estrella" x="120.2" y="24.7"/><use href="#estrella" x="139.0" y="32.5"/><use href="#estrella" x="155.2" y="44.8"/><use href="#estrella" x="167.5" y="61.0"/></g>
-          <rect x="4" y="68" width="192" height="64" rx="5" fill="#0B0B0B" stroke="currentColor" stroke-width="5"/>
-          <text x="100" y="94" text-anchor="middle" fill="currentColor" font-family="'Big Shoulders Stencil Display',Impact,sans-serif" font-weight="800" font-size="24" letter-spacing="1">CALIDAD</text>
-          <text x="100" y="125" text-anchor="middle" fill="currentColor" font-family="'Big Shoulders Stencil Display',Impact,sans-serif" font-weight="900" font-size="38" letter-spacing="2">DURVAL</text>
-        </svg>
-        <div class="etq-cab"><h2 id="hBuscar">¿Qué repuesto necesitas?</h2></div>
-        <label>Marca de tu moto
-          <select name="marca" id="fMarca">
-            <option value="">Escoge la marca</option>
-            <option>AKT</option><option>Bajaj</option><option>Honda</option><option>Yamaha</option><option>Suzuki</option><option>Hero</option><option>TVS</option><option>Kymco</option><option>Victory</option><option>Otra</option>
-          </select>
-        </label>
-        <label>Modelo y año <span class="opc">(si lo sabes)</span>
-          <input name="modelo" id="fModelo" placeholder="Ej.: NKD 125, 2021" autocomplete="off">
-        </label>
-        <label>¿Qué necesitas?
-          <select name="pieza" id="fPieza">
-            <option value="">Escoge la parte</option>
-            <option>Motor</option><option>Frenos</option><option>Kit de arrastre (cadena y piñones)</option><option>Parte eléctrica y batería</option><option>Suspensión</option><option>Luces</option><option>Llantas y neumáticos</option><option>Aceite y lubricantes</option><option>Accesorios</option><option>Otro</option>
-          </select>
-        </label>
-        <p class="vista" id="vistaMsg" aria-live="polite"></p>
-        <button class="btn btn-wa btn-ancho" type="submit"><svg class="i"><use href="#i-whatsapp-logo"/></svg>Cotizar por WhatsApp</button>
-        <p class="etq-pie"><svg class="i"><use href="#i-camera"/></svg>¿No sabes cómo se llama la pieza? Mándanos una foto por el chat.</p>
-        <div class="barras" aria-hidden="true"></div>
-      </form>
+      <div class="capa capa-parte" id="capaParte" aria-live="polite" hidden>
+        <span class="parte-icono"><svg aria-hidden="true"><use id="parteIco" href="#i-engine"/></svg></span>
+        <h2 id="parteNombre">Motor</h2>
+        <p id="parteTexto"></p>
+        <button class="btn btn-verde" type="button" id="parteVer">Ver repuestos</button>
+      </div>
+
+      <div class="chips-partes" role="group" aria-label="Partes de la moto" id="chipsPartes"></div>
+      <p class="pista" id="pista">Toca una parte de la moto</p>
     </div>
   </section>
 
-  <!-- DESPIECE: la moto dibujada. Tocas la parte y se elige en el buscador. -->
-  <section class="sec despiece" id="despiece" aria-labelledby="hDes">
+  <section class="promesa claro">
     <div class="ancho">
-      <div class="sec-cab">
-        <h2 id="hDes" class="titulo">Toca la parte que necesitas</h2>
-        <p class="grande">Si no sabes el nombre del repuesto, señálalo en la moto. Lo dejamos escogido en el buscador para que preguntes de una.</p>
-      </div>
-      <div class="des-grid">
-        <figure class="moto" aria-label="Dibujo de una moto con sus partes numeradas">
-          <svg viewBox="70 95 660 340" role="img" aria-labelledby="motoTit">
-            <title id="motoTit">Moto de lado con ocho partes señaladas</title>
-            <g class="trazo">
-              <!-- llantas -->
-              <circle cx="190" cy="320" r="100" class="llanta"/><circle cx="190" cy="320" r="74" class="rin"/><circle cx="190" cy="320" r="12" class="eje"/>
-              <circle cx="620" cy="320" r="100" class="llanta"/><circle cx="620" cy="320" r="74" class="rin"/><circle cx="620" cy="320" r="12" class="eje"/>
-              <circle cx="620" cy="320" r="42" class="disco"/>
-              <!-- transmisión -->
-              <circle cx="190" cy="320" r="34" class="pinon"/><circle cx="338" cy="300" r="15" class="pinon"/>
-              <path d="M190 286 L338 285 M190 354 L338 315" class="cadena"/>
-              <!-- tijera y chasis -->
-              <path d="M190 320 L338 300" class="tubo"/>
-              <path d="M300 205 L420 190 L520 150 M340 300 L300 205 M430 310 L470 205" class="tubo"/>
-              <!-- motor -->
-              <rect x="300" y="228" width="140" height="90" rx="12" class="motor"/>
-              <path d="M318 246 h104 M318 262 h104 M318 278 h104" class="aleta"/>
-              <!-- escape -->
-              <path d="M410 318 C380 350 300 352 230 336 L120 316" class="escape"/>
-              <!-- batería -->
-              <rect x="246" y="214" width="44" height="32" rx="4" class="bateria"/>
-              <!-- tanque y sillín -->
-              <path d="M340 196 C350 160 420 150 500 158 C512 170 508 196 488 212 L350 216 Z" class="tanque"/>
-              <path d="M140 196 C190 186 260 186 342 194 L340 214 C270 214 200 214 150 212 Z" class="sillin"/>
-              <!-- suspensión delantera y manubrio -->
-              <path d="M528 150 L620 320 M545 146 L632 304" class="barra"/>
-              <path d="M500 126 L560 112" class="manubrio"/>
-              <ellipse cx="578" cy="176" rx="20" ry="24" class="farola"/>
-              <path d="M548 250 C580 222 660 222 690 256" class="guarda"/>
-              <path d="M110 230 C140 210 200 208 240 222" class="guarda"/>
-            </g>
-            <g class="puntos" id="puntos">
-              <g data-p="0" transform="translate(370 276)"><circle r="17"/><text y="6">1</text></g>
-              <g data-p="1" transform="translate(620 320)"><circle r="17"/><text y="6">2</text></g>
-              <g data-p="2" transform="translate(262 286)"><circle r="17"/><text y="6">3</text></g>
-              <g data-p="3" transform="translate(268 230)"><circle r="17"/><text y="6">4</text></g>
-              <g data-p="4" transform="translate(586 238)"><circle r="17"/><text y="6">5</text></g>
-              <g data-p="5" transform="translate(578 176)"><circle r="17"/><text y="6">6</text></g>
-              <g data-p="6" transform="translate(190 220)"><circle r="17"/><text y="6">7</text></g>
-              <g data-p="7" transform="translate(420 330)"><circle r="17"/><text y="6">8</text></g>
-            </g>
-          </svg>
-        </figure>
-        <ol class="partes" id="partes">
-          <li><button type="button" data-p="0" data-pieza="Motor"><span class="n">1</span><span><b>Motor</b><small>Empaques, pistón y anillos, válvulas, carburación, filtros.</small></span></button></li>
-          <li><button type="button" data-p="1" data-pieza="Frenos"><span class="n">2</span><span><b>Frenos</b><small>Pastillas, bandas, discos, guayas y líquido de frenos.</small></span></button></li>
-          <li><button type="button" data-p="2" data-pieza="Kit de arrastre (cadena y piñones)"><span class="n">3</span><span><b>Kit de arrastre</b><small>Cadena, piñón y corona.</small></span></button></li>
-          <li><button type="button" data-p="3" data-pieza="Parte eléctrica y batería"><span class="n">4</span><span><b>Parte eléctrica</b><small>Baterías, bujías, bobinas, regulador, arranque.</small></span></button></li>
-          <li><button type="button" data-p="4" data-pieza="Suspensión"><span class="n">5</span><span><b>Suspensión</b><small>Retenedores, barras, amortiguadores.</small></span></button></li>
-          <li><button type="button" data-p="5" data-pieza="Luces"><span class="n">6</span><span><b>Luces</b><small>Farolas, bombillos, direccionales, stop.</small></span></button></li>
-          <li><button type="button" data-p="6" data-pieza="Llantas y neumáticos"><span class="n">7</span><span><b>Llantas</b><small>Llantas, neumáticos y rines.</small></span></button></li>
-          <li><button type="button" data-p="7" data-pieza="Aceite y lubricantes"><span class="n">8</span><span><b>Aceite</b><small>Aceite de motor, de caja y filtros.</small></span></button></li>
-        </ol>
-      </div>
-      <p class="nota">Los ejemplos de cada parte son una guía. Pregunta por la referencia exacta de tu moto.</p>
-    </div>
-  </section>
-
-  <!-- LUBRICANTES: franja ámbar, el color del aceite -->
-  <section class="sec lubricantes" id="lubricantes" aria-labelledby="hLub">
-    <div class="ancho lub-grid">
-      <div>
-        <h2 id="hLub" class="titulo">Lubricantes</h2>
-        <p class="grande">Aceite para motor de 4 tiempos y 2 tiempos, aceite de caja, líquido de frenos, grasas y limpiadores.</p>
-        <p>¿No sabes cuál le sirve a tu moto? Escríbenos la marca y el modelo y te decimos cuál llevar.</p>
-        <a class="btn btn-oscuro js-wa" href="#" data-msg="Hola Durval, ¿qué aceite le sirve a mi moto? Es una "><svg class="i"><use href="#i-drop"/></svg>¿Qué aceite le echo a mi moto?</a>
-      </div>
-      <!-- Medidor de aceite: la varilla que todo motociclista conoce -->
-      <div class="varilla" aria-hidden="true">
-        <div class="var-barra"><span class="var-nivel"></span><span class="var-max">MÁX</span><span class="var-min">MÍN</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ACCESORIOS -->
-  <section class="sec accesorios" id="accesorios" aria-labelledby="hAcc">
-    <div class="ancho">
-      <div class="sec-cab">
-        <h2 id="hAcc" class="titulo">Accesorios para rodar seguro</h2>
-        <p class="grande">Lo que llevas puesto y lo que le pones a tu moto.</p>
-      </div>
-      <ul class="acc-lista">
-        <li><svg class="i"><use href="#i-shield-check"/></svg><b>Cascos</b></li>
-        <li><svg class="i"><use href="#i-seal-check"/></svg><b>Guantes</b></li>
-        <li><svg class="i"><use href="#i-package"/></svg><b>Impermeables</b></li>
-        <li><svg class="i"><use href="#i-headlights"/></svg><b>Luces y exploradoras</b></li>
-        <li><svg class="i"><use href="#i-motorcycle"/></svg><b>Espejos y manijas</b></li>
-        <li><svg class="i"><use href="#i-link"/></svg><b>Candados y cadenas</b></li>
+      <p class="grande">Dinos qué moto tienes y qué necesitas. <span>Te respondemos con precio y existencia por WhatsApp.</span></p>
+      <ul class="tres">
+        <li><svg aria-hidden="true"><use href="#i-storefront"/></svg><strong>Multimarca</strong>AKT, Bajaj, Honda, Yamaha, Suzuki, Hero, TVS, Kymco y más.</li>
+        <li><svg aria-hidden="true"><use href="#i-seal-check"/></svg><strong>Calidad Durval</strong>Repuestos originales y de buena marca.</li>
+        <li><svg aria-hidden="true"><use href="#i-whatsapp-logo"/></svg><strong>Cotiza al instante</strong>Arma tu lista aquí y envíala con un toque.</li>
       </ul>
-      <p class="nota">Lista de ejemplo: se ajusta con lo que el almacén tiene a la venta.</p>
     </div>
   </section>
 
-  <!-- CÓMO PEDIR: tres pasos, en orden -->
-  <section class="sec pedir" id="pedir" aria-labelledby="hPed">
+  <section class="catalogo claro" id="catalogo" aria-labelledby="tCat">
     <div class="ancho">
-      <h2 id="hPed" class="titulo claro">Cotiza tu repuesto por WhatsApp</h2>
-      <ol class="pasos">
-        <li><span class="km">1</span><div><b>Escríbenos</b><p>Dinos tu moto y la pieza. Si no sabes el nombre, una foto basta.</p></div></li>
-        <li><span class="km">2</span><div><b>Te cotizamos</b><p>Te decimos si la tenemos, cuánto vale y si es original o alterna.</p></div></li>
-        <li><span class="km">3</span><div><b>La recoges</b><p>Pasas por el almacén en Chigorodó. Pregunta si hay envío a tu zona.</p></div></li>
-      </ol>
-      <a class="btn btn-wa js-wa" href="#" data-msg="Hola Durval, quiero pedir un repuesto."><svg class="i"><use href="#i-whatsapp-logo"/></svg>Cotizar mi repuesto</a>
+      <div class="cat-cab">
+        <h2 id="tCat">Catálogo</h2>
+        <p>Busca por nombre o por la moto que tienes. Productos y precios de ejemplo.</p>
+      </div>
+      <div class="filtros">
+        <label class="buscar">
+          <svg aria-hidden="true"><use href="#i-magnifying-glass"/></svg>
+          <span class="sr">Buscar repuesto</span>
+          <input id="q" type="search" placeholder="Pastillas, kit de arrastre, batería…" autocomplete="off">
+        </label>
+        <label class="sel">
+          <span class="sr">Marca de tu moto</span>
+          <select id="fMarca"><option value="">Todas las marcas de moto</option></select>
+        </label>
+      </div>
+      <div class="cats" id="fCats" role="group" aria-label="Categorías"></div>
+      <p class="resultado" id="resultado" aria-live="polite"></p>
+      <ul class="rejilla" id="rejilla"></ul>
+      <div class="vacio" id="vacio" hidden>
+        <svg aria-hidden="true"><use href="#i-chat-circle-text"/></svg>
+        <h3>No lo vemos en el catálogo, pero puede que sí lo tengamos.</h3>
+        <p>Escríbenos y lo buscamos por ti.</p>
+        <button class="btn btn-negro" type="button" id="pedirRaro">Preguntar por WhatsApp</button>
+      </div>
     </div>
   </section>
 
-  <!-- UBICACIÓN -->
-  <section class="sec ubicacion" id="ubicacion" aria-labelledby="hUbi">
-    <div class="ancho ubi-grid">
+  <section class="lubri oscuro" id="lubricantes" aria-labelledby="tLub">
+    <div class="ancho lubri-in">
       <div>
-        <h2 id="hUbi" class="titulo">Visítanos</h2>
+        <h2 id="tLub">El aceite correcto alarga la vida de tu motor.</h2>
+        <p>Cámbialo cada 2.000 a 3.000 km, o como diga el manual de tu moto. Si no sabes cuál usar, te decimos.</p>
+        <div class="acciones">
+          <button class="btn btn-verde" type="button" data-cat="lubricantes">Ver lubricantes</button>
+          <button class="btn btn-linea" type="button" id="queAceite">¿Qué aceite le echo?</button>
+        </div>
+      </div>
+      <div class="varilla" aria-hidden="true">
+        <div class="var-tubo"><div class="var-nivel" id="nivel"></div></div>
+        <span class="v-max">MÁX</span><span class="v-min">MÍN</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="como claro" aria-labelledby="tComo">
+    <div class="ancho">
+      <h2 id="tComo">Cotizar es así de fácil.</h2>
+      <ol class="pasos">
+        <li><span>1</span><h3>Busca tu repuesto</h3><p>En el catálogo o tocando la parte en la moto.</p></li>
+        <li><span>2</span><h3>Agrégalo a tu lista</h3><p>Puedes agregar varios y decir para qué moto son.</p></li>
+        <li><span>3</span><h3>Envíala por WhatsApp</h3><p>Te confirmamos precio, existencia y te lo apartamos.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="ubica oscuro" id="ubicacion" aria-labelledby="tUbi">
+    <div class="ancho ubica-in">
+      <div>
+        <h2 id="tUbi">Te esperamos en Chigorodó.</h2>
         <dl class="datos">
-          <div><dt><svg class="i"><use href="#i-storefront"/></svg>Almacén</dt><dd>Inversiones Durval S.A.S</dd></div>
-          <div><dt><svg class="i"><use href="#i-map-pin"/></svg>Dirección</dt><dd>Calle 96 # 96A-03, Chigorodó, Antioquia <span class="pc">por confirmar</span></dd></div>
-          <div><dt><svg class="i"><use href="#i-clock"/></svg>Horario</dt><dd><span class="pc">por confirmar</span></dd></div>
-          <div><dt><svg class="i"><use href="#i-whatsapp-logo"/></svg>WhatsApp</dt><dd><span class="pc">por confirmar</span></dd></div>
+          <div><dt><svg aria-hidden="true"><use href="#i-map-pin"/></svg>Dirección</dt><dd id="dDir"></dd></div>
+          <div><dt><svg aria-hidden="true"><use href="#i-clock"/></svg>Horario</dt><dd id="dHor"></dd></div>
+          <div><dt><svg aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>WhatsApp</dt><dd id="dWa"></dd></div>
         </dl>
-        <a class="btn btn-borde" href="https://www.google.com/maps/search/?api=1&query=Inversiones+Durval+Chigorod%C3%B3" target="_blank" rel="noopener"><svg class="i"><use href="#i-map-pin"/></svg>Abrir en Google Maps</a>
+        <a class="btn btn-linea" href="https://www.google.com/maps/search/?api=1&query=Inversiones+Durval+Chigorod%C3%B3" target="_blank" rel="noopener">Abrir en Google Maps</a>
       </div>
-      <div class="senal" aria-hidden="true">
-        <div class="senal-placa"><small>Chigorodó</small><b>DURVAL</b><span>Almacén multimarca</span></div>
-        <div class="senal-poste"></div>
-      </div>
+      <img class="sello-grande" src="logo-blanco.svg" alt="Logo de Inversiones Durval S.A.S" width="260" height="260">
     </div>
   </section>
 </main>
 
 <footer class="pie">
-  <div class="ancho pie-grid">
-    <div class="marca marca-pie"><img class="logo" src="logo-negro.svg" alt="" width="96" height="90"><span class="marca-txt"><b>DURVAL S.A.S</b><small>¡Emprendiendo hacia el futuro!</small></span></div>
-    <p>Venta de todo tipo de repuestos para motocicletas, lubricantes y accesorios.</p>
-    <p class="hecho">Diseño de ejemplo por <a href="https://kstastudio.com" target="_blank" rel="noopener">KstaStudio_</a></p>
+  <div class="ancho pie-in">
+    <p><strong>Inversiones Durval S.A.S</strong>. ¡Emprendiendo hacia el futuro!</p>
+    <p class="credito">Vista previa por <a href="https://kstastudio.com">KstaStudio_</a></p>
   </div>
 </footer>
 
-<div class="aviso" id="aviso" role="dialog" aria-modal="true" aria-labelledby="hAviso" hidden>
-  <div class="aviso-caja">
-    <button class="cerrar" id="cerrarAviso" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button>
-    <h2 id="hAviso">Así llegaría tu mensaje</h2>
-    <p>En la página final, este botón abre el WhatsApp de Durval con este texto ya escrito:</p>
-    <blockquote id="avisoMsg"></blockquote>
-    <p class="nota">Vista previa: falta el número de WhatsApp del negocio.</p>
+<div class="velo" id="velo" hidden></div>
+<aside class="lista" id="lista" aria-label="Mi lista de cotización" hidden>
+  <div class="lista-cab">
+    <h2>Mi lista</h2>
+    <button class="x" type="button" id="cerrarLista" aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <ul id="items"></ul>
+  <p class="lista-vacia" id="listaVacia">Aún no has agregado repuestos.</p>
+  <div class="lista-pie" id="listaPie">
+    <label>Tu moto (marca, modelo y año)<input id="miMoto" placeholder="Ej: Yamaha NMAX 2022"></label>
+    <label>Tu nombre<input id="miNombre" placeholder="Ej: Andrés" autocomplete="given-name"></label>
+    <p class="total">Total aproximado <strong id="total">$0</strong></p>
+    <button class="btn btn-verde ancho-total" type="button" id="enviar"><svg aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Enviar por WhatsApp</button>
+  </div>
+</aside>
+
+<div class="modal" id="aviso" hidden role="dialog" aria-modal="true" aria-labelledby="avTit">
+  <div class="modal-caja">
+    <h2 id="avTit">Así llegaría tu mensaje</h2>
+    <p>En la página real se abre WhatsApp con este texto listo. Falta el número de Durval. La solicitud ya aparece en el panel del negocio.</p>
+    <pre id="avMsg"></pre>
+    <button class="btn btn-negro" type="button" id="avOk">Entendido</button>
   </div>
 </div>
 
-<script src="iconos.js?v=1"></script>
-<script src="durval.js?v=1" defer></script>
+<script src="iconos.js"></script>
+<script src="data.js?v=11"></script>
+<script type="module" src="durval.js?v=11"></script>
 </body>
 </html>

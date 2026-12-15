@@ -1,58 +1,173 @@
-(() => {
-  // Número de WhatsApp de Durval: vacío hasta que el negocio lo confirme.
-  // Cuando esté vacío, los botones muestran cómo llegaría el mensaje en vez de abrir WhatsApp.
-  const WA = '';
-  const $ = (s) => document.querySelector(s);
+import { crearMoto } from './moto3d.js?v=12';
 
-  function enviar(msg) {
-    if (WA) { window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(msg), '_blank', 'noopener'); return; }
-    $('#avisoMsg').textContent = msg;
-    $('#aviso').hidden = false;
-    $('#cerrarAviso').focus();
-  }
-  const cerrar = () => { $('#aviso').hidden = true; };
-  $('#cerrarAviso').onclick = cerrar;
-  $('#aviso').addEventListener('click', (e) => { if (e.target.id === 'aviso') cerrar(); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrar(); });
-  document.querySelectorAll('.js-wa').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); enviar(a.dataset.msg); }));
+const D = window.DURVAL, db = D.cargar(), $ = s => document.querySelector(s);
+const WA = (db.ajustes.wa || '').replace(/\D/g, '');
+const ico = n => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  // Menú en celular
-  const nav = $('#nav'), mb = $('#menuBtn');
-  mb.onclick = () => mb.setAttribute('aria-expanded', nav.classList.toggle('abierto'));
-  nav.addEventListener('click', (e) => { if (e.target.closest('a')) { nav.classList.remove('abierto'); mb.setAttribute('aria-expanded', 'false'); } });
+/* ---------- datos de contacto desde el panel ---------- */
+$('#dDir').innerHTML = esc(db.ajustes.direccion || '') || '<em>Por confirmar</em>';
+$('#dHor').innerHTML = db.ajustes.horario ? esc(db.ajustes.horario) : '<em>Por confirmar</em>';
+$('#dWa').innerHTML = WA ? esc(db.ajustes.wa) : '<em>Por confirmar</em>';
 
-  // Buscador: arma el mensaje mientras escribes
-  const f = $('#buscar'), marca = $('#fMarca'), modelo = $('#fModelo'), pieza = $('#fPieza'), vista = $('#vistaMsg');
-  function mensaje() {
-    const moto = [marca.value && marca.value !== 'Otra' ? marca.value : '', modelo.value.trim()].filter(Boolean).join(' ');
-    const p = pieza.value ? pieza.value.toLowerCase() : 'un repuesto';
-    return `Hola Durval, busco ${p}${moto ? ' para mi moto ' + moto : ''}. ¿Lo tienen y cuánto vale?`;
-  }
-  function pintar() {
-    const listo = marca.value || modelo.value.trim() || pieza.value;
-    vista.innerHTML = listo ? 'Tu mensaje: <b></b>' : 'Escoge tu moto y la pieza: armamos el mensaje por ti.';
-    if (listo) vista.querySelector('b').textContent = mensaje();
-  }
-  [marca, modelo, pieza].forEach((el) => el.addEventListener('input', pintar));
-  pintar();
-  f.addEventListener('submit', (e) => { e.preventDefault(); enviar(mensaje()); });
+/* ---------- WhatsApp ---------- */
+function enviarWA(msg, items = []) {
+  db.solicitudes.unshift({ id: 'S' + Date.now(), fecha: new Date().toISOString(), nombre: $('#miNombre').value.trim(), moto: $('#miMoto').value.trim(), items, msg, estado: 'Nueva' });
+  D.guardar(db);
+  if (WA) { open('https://wa.me/' + (WA.length === 10 ? '57' + WA : WA) + '?text=' + encodeURIComponent(msg), '_blank', 'noopener'); return; }
+  $('#avMsg').textContent = msg;
+  $('#aviso').hidden = false;
+  $('#avOk').focus();
+}
+$('#avOk').onclick = () => { $('#aviso').hidden = true; };
 
-  // Despiece: tocar una parte (en el dibujo o en la lista) la marca y la deja escogida en el buscador
-  const botones = [...document.querySelectorAll('#partes button')], puntos = [...document.querySelectorAll('#puntos g')];
-  function marcar(i, llevar) {
-    botones.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
-    puntos.forEach((g, k) => g.classList.toggle('on', k === i));
-    pieza.value = botones[i].dataset.pieza; pintar();
-    if (llevar) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => modelo.focus({ preventScroll: true }), 600); }
+/* ---------- moto 3D ---------- */
+const TEXTOS = {
+  motor: 'Cilindros, empaques, embrague y todo lo que hace andar tu moto.',
+  frenos: 'Pastillas, bandas y discos para frenar seguro.',
+  arrastre: 'Cadena, piñón y corona. El kit que mueve la rueda trasera.',
+  electrico: 'Baterías, bujías y reguladores.',
+  suspension: 'Amortiguadores y retenedores para andar cómodo.',
+  luces: 'Farolas, direccionales y bombillos para ver y que te vean.',
+  llantas: 'Llantas y neumáticos para moto y scooter.',
+  lubricantes: 'Aceites y lubricantes para el motor y la cadena.',
+  carroceria: 'Guardabarros, sillines, espejos y más.'
+};
+const ORDEN = ['motor', 'frenos', 'arrastre', 'suspension', 'electrico', 'luces', 'llantas', 'carroceria', 'lubricantes'];
+let moto = null, fijo = null;
+const chips = $('#chipsPartes');
+chips.innerHTML = ORDEN.map(c => `<button type="button" data-p="${c}" aria-pressed="false">${D.CATS[c].n}</button>`).join('');
+
+function mostrarParte(cat) {
+  chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === cat)));
+  if (moto) moto.setFoco(cat);
+  const cp = $('#capaParte');
+  if (!cat) { cp.hidden = true; return; }
+  if (cp.dataset.cat !== cat) {
+    cp.dataset.cat = cat;
+    $('#parteIco').setAttribute('href', '#i-' + D.CATS[cat].i);
+    $('#parteNombre').textContent = D.CATS[cat].n;
+    $('#parteTexto').textContent = TEXTOS[cat];
+    cp.hidden = false;
+    cp.style.animation = 'none'; cp.offsetHeight; cp.style.animation = '';
   }
-  botones.forEach((b, i) => {
-    b.addEventListener('click', () => marcar(i, true));
-    b.addEventListener('mouseenter', () => puntos.forEach((g, k) => g.classList.toggle('on', k === i)));
+}
+$('#parteVer').onclick = () => irCategoria($('#capaParte').dataset.cat);
+
+try {
+  moto = crearMoto($('#lienzo'), {
+    onPick(cat) { fijo = cat; if (moto) moto.setExplode(1); $('#capaPortada').classList.add('fuera'); mostrarParte(cat); }
   });
-  puntos.forEach((g, i) => g.addEventListener('click', () => marcar(i, true)));
+} catch (e) { console.warn('3D no disponible', e); $('#lienzo').hidden = true; }
 
-  // Aparecer al llegar + la varilla del aceite sube cuando ves la sección
-  document.querySelectorAll('.sec-cab,.des-grid,.acc-lista,.pasos,.ubi-grid').forEach((el) => el.classList.add('revela'));
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('ver'); io.unobserve(e.target); } }), { threshold: 0.2 });
-  document.querySelectorAll('.revela,.lubricantes').forEach((el) => io.observe(el));
-})();
+chips.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  fijo = b.dataset.p; moto && moto.setExplode(1); $('#capaPortada').classList.add('fuera'); mostrarParte(fijo);
+});
+$('#desarmar').onclick = () => {
+  const esc = $('.escena');
+  scrollTo({ top: esc.offsetTop + esc.offsetHeight * 0.2, behavior: 'smooth' });
+};
+
+let ultimo = -1;
+function alBajar() {
+  const s = $('.escena'), alto = s.offsetHeight - innerHeight;
+  const p = Math.min(1, Math.max(0, (scrollY - s.offsetTop) / alto));
+  if (moto) moto.setGiro(p * Math.PI * 1.2 - 0.35);
+  if (p < 0.1) {
+    if (ultimo !== -2) { fijo = null; mostrarParte(null); ultimo = -2; }
+    $('#capaPortada').classList.remove('fuera');
+    moto && moto.setExplode(0);
+    return;
+  }
+  $('#capaPortada').classList.add('fuera');
+  moto && moto.setExplode(Math.min(1, (p - 0.1) / 0.14));
+  if (p < 0.24) { if (!fijo && ultimo !== -3) { mostrarParte(null); ultimo = -3; } return; }
+  const i = Math.min(ORDEN.length - 1, Math.floor(((p - 0.24) / 0.76) * ORDEN.length));
+  if (i !== ultimo) { ultimo = i; fijo = null; mostrarParte(ORDEN[i]); }
+}
+addEventListener('scroll', alBajar, { passive: true });
+alBajar();
+
+/* ---------- catálogo ---------- */
+const prods = () => db.productos.filter(p => p.visible);
+let fCat = '', fMarca = '', q = '';
+$('#fMarca').insertAdjacentHTML('beforeend', D.MARCAS.map(m => `<option>${m}</option>`).join(''));
+$('#fCats').innerHTML = `<button type="button" data-c="" aria-pressed="true">Todo</button>` +
+  Object.entries(D.CATS).map(([k, c]) => `<button type="button" data-c="${k}" aria-pressed="false">${ico(c.i)}${c.n}</button>`).join('');
+
+const sinTilde = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function pintar() {
+  const t = sinTilde(q);
+  const lista = prods().filter(p =>
+    (!fCat || p.cat === fCat) &&
+    (!fMarca || p.motos.includes(fMarca) || p.motos.includes(D.TODAS)) &&
+    (!t || sinTilde(p.nombre + ' ' + p.ref + ' ' + D.CATS[p.cat].n + ' ' + p.motos.join(' ')).includes(t)));
+  $('#fCats').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === fCat)));
+  $('#resultado').textContent = lista.length ? `${lista.length} ${lista.length === 1 ? 'producto' : 'productos'}` : '';
+  $('#vacio').hidden = !!lista.length;
+  $('#rejilla').innerHTML = lista.map(p => {
+    const est = p.stock <= 0 ? ['agotado', 'Agotado'] : p.stock <= p.min ? ['poco', 'Últimas unidades'] : ['', 'Disponible'];
+    const en = carrito.find(i => i.id === p.id);
+    return `<li class="prod">
+      <div class="prod-foto">${p.foto ? `<img src="${p.foto}" alt="" loading="lazy">` : ico(D.CATS[p.cat].i)}<span class="estado ${est[0]}">${est[1]}</span></div>
+      <div class="prod-info">
+        <h3>${esc(p.nombre)}</h3>
+        <p class="compat">${p.motos.includes(D.TODAS) ? 'Sirve para la mayoría de motos' : 'Para ' + p.motos.join(', ')}</p>
+        <p class="ref">Ref. ${esc(p.ref)}</p>
+        <div class="prod-pie"><span class="precio">${D.pesos(p.precio)}</span>
+        <button type="button" class="agregar${en ? ' listo' : ''}" data-id="${p.id}" aria-label="${en ? 'Ya está en tu lista' : 'Agregar a mi lista'}: ${esc(p.nombre)}">${ico(en ? 'check' : 'plus')}${en ? 'En tu lista' : 'Agregar'}</button></div>
+      </div></li>`;
+  }).join('');
+}
+function irCategoria(cat) { fCat = cat || ''; q = ''; $('#q').value = ''; pintar(); $('#catalogo').scrollIntoView({ behavior: 'smooth' }); }
+$('#fCats').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { fCat = b.dataset.c; pintar(); } });
+$('#fMarca').onchange = e => { fMarca = e.target.value; pintar(); };
+$('#q').oninput = e => { q = e.target.value; pintar(); };
+document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => irCategoria(b.dataset.cat));
+$('#pedirRaro').onclick = () => enviarWA(`Hola Durval, estoy buscando: ${q || 'un repuesto'}${fMarca ? ' para moto ' + fMarca : ''}. ¿Lo tienen?`);
+$('#queAceite').onclick = () => enviarWA('Hola Durval, ¿qué aceite le echo a mi moto? Mi moto es: ');
+
+/* ---------- lista de cotización ---------- */
+let carrito = JSON.parse(sessionStorage.getItem('durval-lista') || '[]');
+function guardarLista() { sessionStorage.setItem('durval-lista', JSON.stringify(carrito)); pintarLista(); pintar(); }
+function pintarLista() {
+  const n = carrito.reduce((a, i) => a + i.cant, 0);
+  $('#cuenta').textContent = n;
+  $('#listaVacia').hidden = !!carrito.length;
+  $('#listaPie').hidden = !carrito.length;
+  $('#items').innerHTML = carrito.map(i => `<li><span class="n">${esc(i.nombre)}</span>
+    <span class="cant"><button type="button" data-m="${i.id}" aria-label="Quitar uno">${ico(i.cant > 1 ? 'minus' : 'trash')}</button><b>${i.cant}</b><button type="button" data-s="${i.id}" aria-label="Agregar uno">${ico('plus')}</button></span>
+    <span class="p">${D.pesos(i.precio * i.cant)}</span></li>`).join('');
+  $('#total').textContent = D.pesos(carrito.reduce((a, i) => a + i.precio * i.cant, 0));
+}
+$('#rejilla').addEventListener('click', e => {
+  const b = e.target.closest('.agregar'); if (!b) return;
+  const p = db.productos.find(x => x.id === b.dataset.id), ya = carrito.find(i => i.id === p.id);
+  if (ya) { abrirLista(); return; }
+  carrito.push({ id: p.id, nombre: p.nombre, precio: p.precio, cant: 1 });
+  guardarLista();
+});
+$('#items').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = carrito.find(x => x.id === (b.dataset.m || b.dataset.s));
+  if (b.dataset.s) i.cant++; else if (--i.cant < 1) carrito = carrito.filter(x => x !== i);
+  guardarLista();
+});
+function abrirLista() { $('#lista').hidden = $('#velo').hidden = false; $('#cerrarLista').focus(); }
+function cerrarLista() { $('#lista').hidden = $('#velo').hidden = true; $('#abrirLista').focus(); }
+$('#abrirLista').onclick = abrirLista;
+$('#cerrarLista').onclick = cerrarLista;
+$('#velo').onclick = cerrarLista;
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#aviso').hidden) $('#aviso').hidden = true; else if (!$('#lista').hidden) cerrarLista(); } });
+$('#enviar').onclick = () => {
+  const moto = $('#miMoto').value.trim(), nom = $('#miNombre').value.trim();
+  const msg = `Hola Durval${nom ? ', soy ' + nom : ''}. Quiero cotizar${moto ? ' para mi moto ' + moto : ''}:\n` +
+    carrito.map(i => `- ${i.cant} x ${i.nombre}`).join('\n') + `\n¿Lo tienen y cuánto vale?`;
+  enviarWA(msg, carrito.map(i => ({ ...i })));
+};
+pintarLista();
+pintar();
+
+/* ---------- varilla de aceite ---------- */
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $('#nivel').style.height = '78%'; o.disconnect(); } }, { threshold: 0.5 }).observe($('.varilla'));

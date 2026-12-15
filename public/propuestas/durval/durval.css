@@ -1,291 +1,212 @@
-/* Durval · señalización vial + despiece de taller
-   Asfalto, rojo de freno, ámbar de aceite y de señal. Barlow Condensed: la letra de las señales de carretera. */
 :root{
-  --asfalto:#16191D;--grafito:#262B31;--acero:#6B7580;--papel:#F3F1EC;--papel2:#E9E5DC;--linea:#D6D1C6;
-  --rojo:#D42A1E;--ambar:#F2A71B;--wa:#1FAF54;--tinta:#16191D;
-  --disp:"Barlow Condensed","Arial Narrow",sans-serif;--txt:"Barlow",system-ui,sans-serif;--ancho:1200px;
+  --negro:#000;--carbon:#161617;--gris:#6e6e73;--gris2:#86868b;--claro:#f5f5f7;--blanco:#fff;--tinta:#1d1d1f;
+  --verde:#4CE01E;--verde-o:#1f8a0a;--oro:#C9A043;
+  --t:'Montserrat',system-ui,sans-serif;--c:'Inter Tight',system-ui,sans-serif;
+  --r:22px;--ancho:1120px
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:90px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 html,body{overflow-x:clip}
-body{margin:0;background:var(--papel);color:var(--tinta);font:400 18px/1.6 var(--txt)}
-img{max-width:100%;height:auto}
+body{font-family:var(--c);font-size:17px;line-height:1.5;color:var(--tinta);background:var(--negro);-webkit-font-smoothing:antialiased}
+img,svg{display:block}
+svg{width:1em;height:1em;fill:currentColor;flex:none}
 a{color:inherit}
+button,input,select{font:inherit;color:inherit}
 [hidden]{display:none!important}
-:focus-visible{outline:3px solid var(--ambar);outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.saltar{position:absolute;left:-999px;top:6px;z-index:99;background:var(--ambar);padding:10px 14px;font-weight:700}
-.saltar:focus{left:6px}
-.i{width:1.25em;height:1.25em;fill:currentColor;flex:none}
-.ancho{width:min(var(--ancho),100% - 40px);margin-inline:auto}
+.saltar{position:absolute;left:-999px;top:8px;z-index:99;background:#fff;padding:10px 14px;border-radius:10px}
+.saltar:focus{left:8px}
+:focus-visible{outline:3px solid var(--verde);outline-offset:3px;border-radius:8px}
+.ancho{max-width:var(--ancho);margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--t);letter-spacing:-.02em;line-height:1.05}
 
-/* Cinta de vista previa */
-.cinta{background:var(--ambar);color:var(--asfalto);font-size:14px;text-align:center;padding:7px 16px;line-height:1.35}
+/* aviso */
+.cinta{background:var(--carbon);color:#d2d2d7;font-size:13px;text-align:center;padding:9px 16px}
+.cinta a{color:var(--verde);margin-left:6px;font-weight:600}
 
-/* Botones: placas de señal, esquinas casi rectas, borde de 2px, flecha de movimiento al pasar */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 24px;border:2px solid transparent;border-radius:6px;font:700 19px/1 var(--disp);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .15s,transform .15s,box-shadow .15s}
-.btn .i{width:22px;height:22px}
-.btn:active{transform:translateY(2px)}
-.btn-wa{background:var(--wa);color:#fff;box-shadow:0 3px 0 #137a39}
-.btn-wa:hover{background:#19994a}
-.btn-wa:active{box-shadow:0 1px 0 #137a39}
-.btn-oscuro{background:var(--asfalto);color:var(--ambar);box-shadow:0 3px 0 #000}
-.btn-oscuro:hover{background:#000}
-.btn-borde{border-color:var(--asfalto);color:var(--asfalto);background:transparent}
-.btn-borde:hover{background:var(--asfalto);color:var(--papel)}
-.btn-chico{min-height:44px;padding:0 16px;font-size:17px}
-.btn-ancho{width:100%}
+/* barra */
+.barra{position:sticky;top:0;z-index:30;background:rgba(0,0,0,.72);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(255,255,255,.08)}
+.barra-in{max-width:var(--ancho);margin:0 auto;padding:0 24px;height:56px;display:flex;align-items:center;gap:24px;color:#f5f5f7}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--t);font-weight:800;font-style:italic;font-size:19px;letter-spacing:-.01em}
+.marca img{width:40px;height:40px}
+.menu{display:flex;gap:28px;margin-left:auto;font-size:14px}
+.menu a{text-decoration:none;color:#d2d2d7}
+.menu a:hover{color:#fff}
+.bolsa{position:relative;display:grid;place-items:center;width:44px;height:44px;border:0;background:none;cursor:pointer;color:#fff}
+.bolsa svg{width:22px;height:22px}
+.bolsa span{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--verde);color:#000;font-size:11px;font-weight:700;line-height:18px}
 
-/* Barra superior */
-.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:24px;padding:10px clamp(16px,3vw,40px);background:var(--asfalto);color:var(--papel);border-bottom:3px solid var(--ambar)}
-.marca{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
-.sello{width:42px;height:42px;display:grid;place-items:center;background:var(--ambar);color:var(--asfalto);font:800 28px/1 var(--disp);border-radius:4px;transform:skewX(-8deg)}
-.marca-txt{display:grid;line-height:1}
-.marca-txt b{font:800 28px/1 var(--disp);letter-spacing:.06em}
-.marca-txt small{font-size:13px;color:#AEB6BF;margin-top:3px}
-.top nav{margin-left:auto;display:flex;gap:26px}
-.top nav a{text-decoration:none;font:600 18px var(--disp);letter-spacing:.05em;text-transform:uppercase;color:#D8DDE2;padding:6px 0;border-bottom:2px solid transparent}
-.top nav a:hover{color:#fff;border-color:var(--ambar)}
-.menu{display:none;width:46px;height:46px;border:2px solid #444B53;border-radius:6px;background:none;color:#fff;place-items:center;cursor:pointer}
-.menu .i{width:24px;height:24px}
+/* botones (pastilla, estilo tienda) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:980px;border:0;font-weight:600;font-size:16px;text-decoration:none;cursor:pointer;transition:transform .15s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn svg{width:20px;height:20px}
+.btn-verde{background:var(--verde);color:#000}
+.btn-verde:hover{background:#63ee36}
+.btn-linea{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+.btn-linea:hover{box-shadow:inset 0 0 0 1.5px #fff}
+.btn-negro{background:var(--tinta);color:#fff}
+.btn-negro:hover{background:#000}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 
-/* Portada */
-.hero{position:relative;background:var(--asfalto);color:var(--papel);padding:clamp(56px,8vw,110px) 0 clamp(70px,9vw,120px);overflow:hidden}
-/* la línea de la carretera corre a la velocidad de una moto en ciudad */
-.via{position:absolute;left:0;right:0;bottom:34px;height:8px;overflow:hidden;opacity:.9}
-.via i{position:absolute;inset:0 -120px 0 0;background:repeating-linear-gradient(90deg,var(--ambar) 0 70px,transparent 70px 120px);animation:via 1.6s linear infinite}
-@keyframes via{to{transform:translateX(-120px)}}
-.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 85% 30%,rgba(242,167,27,.12),transparent 70%);pointer-events:none}
-.hero-grid{position:relative;display:grid;grid-template-columns:1.1fr minmax(0,440px);gap:clamp(30px,6vw,80px);align-items:center}
-.lugar{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;font:600 18px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--ambar)}
-.hero h1{font:800 clamp(3rem,7vw,6.2rem)/.92 var(--disp);text-transform:uppercase;letter-spacing:-.005em;margin:0 0 24px;max-width:12ch}
-.lead{font-size:clamp(1.1rem,1.6vw,1.3rem);color:#C9CFD5;max-width:44ch;margin:0 0 28px}
-.pruebas{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 26px}
-.pruebas li{display:flex;align-items:center;gap:8px;font:600 19px var(--disp);letter-spacing:.05em;text-transform:uppercase}
-.pruebas .i{color:var(--ambar);width:24px;height:24px}
+/* escena 3D */
+.escena{position:relative;height:420vh;background:radial-gradient(120% 60% at 50% 30%,#0c1a08 0,#000 60%)}
+.pega{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#f5f5f7}
+#lienzo{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.capa{position:absolute;z-index:2;transition:opacity .45s,transform .45s}
+.capa-portada{left:0;right:0;top:9vh;text-align:center;padding:0 24px;pointer-events:none}
+.capa-portada .acciones{justify-content:center;pointer-events:auto}
+.capa-portada h1{font-size:clamp(44px,8vw,96px);font-weight:800;font-style:italic;text-transform:none}
+.capa-portada h1 span{color:var(--verde)}
+.capa-portada p{margin:18px auto 0;max-width:30ch;font-size:clamp(18px,2vw,22px);color:#a1a1a6}
+.capa-portada.fuera{opacity:0;transform:translateY(-30px)}
+.capa-portada.fuera .acciones{pointer-events:none}
+.capa-parte{left:max(24px,calc((100vw - var(--ancho))/2 + 24px));bottom:120px;max-width:360px;animation:entra .4s ease}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}}
+.parte-icono{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:rgba(76,224,30,.14);color:var(--verde);margin-bottom:16px}
+.parte-icono svg{width:28px;height:28px}
+.capa-parte h2{font-size:clamp(34px,4vw,52px);font-weight:800;font-style:italic}
+.capa-parte p{color:#a1a1a6;margin:10px 0 20px;font-size:18px}
+.chips-partes{position:absolute;z-index:3;left:0;right:0;bottom:28px;display:flex;gap:8px;justify-content:center;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.chips-partes::-webkit-scrollbar{display:none}
+.chips-partes button{flex:none;min-height:44px;padding:0 16px;border-radius:980px;border:0;background:rgba(255,255,255,.1);color:#e8e8ed;font-size:14px;font-weight:500;cursor:pointer;backdrop-filter:blur(10px)}
+.chips-partes button:hover{background:rgba(255,255,255,.18)}
+.chips-partes button[aria-pressed="true"]{background:var(--verde);color:#000}
+.pista{position:absolute;z-index:2;right:24px;top:20px;font-size:13px;color:#86868b}
 
-/* Etiqueta de repuesto */
-.etiqueta{position:relative;background:var(--papel);color:var(--tinta);border-radius:10px;padding:0 26px 22px;display:grid;gap:14px;box-shadow:0 30px 60px rgba(0,0,0,.45);transform:rotate(1.2deg)}
-.etq-cab{display:flex;align-items:center;gap:12px;margin:0 -26px 4px;padding:16px 26px;background:var(--rojo);color:#fff;border-radius:10px 10px 0 0}
-.hueco{width:18px;height:18px;border-radius:50%;background:var(--asfalto);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35);flex:none}
-.etq-cab h2{margin:0;font:800 28px/1 var(--disp);text-transform:uppercase;letter-spacing:.03em}
-.ref{margin-left:auto;font:600 13px var(--disp);letter-spacing:.14em;opacity:.85}
-.etiqueta label{display:grid;gap:6px;font:600 16px var(--txt)}
-.opc{font-weight:400;color:var(--acero)}
-.etiqueta select,.etiqueta input{min-height:52px;padding:10px 14px;border:2px solid var(--linea);border-radius:6px;background:#fff;font:500 18px var(--txt);color:var(--tinta)}
-.etiqueta select:focus,.etiqueta input:focus{outline:none;border-color:var(--asfalto);box-shadow:0 0 0 3px rgba(242,167,27,.45)}
-.vista{margin:0;min-height:1.4em;font-size:15px;color:var(--acero)}
-.vista b{color:var(--tinta)}
-.etq-pie{display:flex;gap:8px;align-items:center;margin:0;font-size:15px;color:var(--acero)}
-.barras{height:30px;margin-top:2px;background:repeating-linear-gradient(90deg,var(--asfalto) 0 2px,transparent 2px 5px,var(--asfalto) 5px 9px,transparent 9px 11px,var(--asfalto) 11px 12px,transparent 12px 16px);opacity:.75}
+/* secciones */
+.claro{background:var(--claro);color:var(--tinta)}
+.oscuro{background:#000;color:#f5f5f7}
+.promesa{padding:120px 0 90px;background:#fff}
+.grande{font-family:var(--t);font-weight:700;font-size:clamp(30px,4.4vw,56px);line-height:1.1;letter-spacing:-.025em;max-width:20ch}
+.grande span{color:var(--gris2)}
+.tres{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:72px;border-top:1px solid #d2d2d7;padding-top:40px}
+.tres li{color:var(--gris);font-size:16px}
+.tres svg{width:30px;height:30px;color:var(--verde-o);margin-bottom:14px}
+.tres strong{display:block;color:var(--tinta);font-size:19px;margin-bottom:4px;font-family:var(--t)}
 
-/* Secciones */
-.sec{padding:clamp(80px,10vw,130px) 0}
-.sec-cab{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:end;margin-bottom:46px}
-.titulo{font:800 clamp(2.4rem,5vw,4.2rem)/.95 var(--disp);text-transform:uppercase;margin:0;max-width:16ch}
-.titulo.claro{color:var(--papel)}
-.grande{font-size:clamp(1.1rem,1.6vw,1.3rem);margin:0;max-width:46ch;color:#3E454D}
-.nota{font-size:15px;color:var(--acero);margin:26px 0 0}
+/* catálogo */
+.catalogo{padding:100px 0 120px}
+.cat-cab h2{font-size:clamp(40px,6vw,72px);font-weight:800}
+.cat-cab p{color:var(--gris);margin-top:10px;font-size:19px}
+.filtros{display:grid;grid-template-columns:1fr 280px;gap:12px;margin-top:40px}
+.buscar{position:relative;display:block}
+.buscar svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--gris)}
+.buscar input,.sel select{width:100%;height:56px;border-radius:16px;border:1px solid #d2d2d7;background:#fff;padding:0 18px 0 50px;font-size:17px}
+.sel select{padding:0 18px;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%236e6e73' stroke-width='2'/%3E%3C/svg%3E") right 16px center/18px no-repeat;cursor:pointer}
+.buscar input:focus,.sel select:focus{outline:none;border-color:var(--verde-o);box-shadow:0 0 0 4px rgba(76,224,30,.25)}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.cats button{min-height:44px;padding:0 16px;border-radius:980px;border:1px solid #d2d2d7;background:#fff;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.cats button svg{width:18px;height:18px}
+.cats button[aria-pressed="true"]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.resultado{margin:28px 0 16px;color:var(--gris);font-size:15px}
+.rejilla{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.prod{background:#fff;border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+.prod:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.08)}
+.prod-foto{aspect-ratio:4/3;background:linear-gradient(160deg,#fafafa,#ececf0);display:grid;place-items:center;color:#c7c7cc;position:relative}
+.prod-foto img{width:100%;height:100%;object-fit:cover}
+.prod-foto>svg{width:72px;height:72px;color:#b9b9bf}
+.estado{position:absolute;left:14px;top:14px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:980px;background:#e9f9e1;color:#1d6b08}
+.estado.poco{background:#fff2d6;color:#8a5a00}
+.estado.agotado{background:#f2f2f2;color:#6e6e73}
+.prod-info{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+.prod-info h3{font-family:var(--c);font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.prod-info .compat{color:var(--gris);font-size:14px;margin-top:6px}
+.prod-info .ref{color:var(--gris);font-size:12px;margin-top:2px}
+.prod-pie{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:16px}
+.precio{font-family:var(--t);font-weight:700;font-size:19px}
+.agregar{min-height:44px;padding:0 16px;border-radius:980px;border:0;background:var(--claro);font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.agregar:hover{background:#e8e8ed}
+.agregar.listo{background:var(--verde);color:#000}
+.agregar svg{width:16px;height:16px}
+.vacio{text-align:center;padding:60px 20px;max-width:520px;margin:0 auto}
+.vacio>svg{width:44px;height:44px;margin:0 auto 16px;color:var(--verde-o)}
+.vacio h3{font-size:24px}
+.vacio p{color:var(--gris);margin:8px 0 22px}
 
-/* Despiece */
-.despiece{background:var(--papel)}
-.des-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(20px,4vw,50px);align-items:center}
-.moto{margin:0;background:var(--papel2);border-radius:12px;padding:16px;background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);background-size:40px 40px;background-position:-1px -1px}
-.moto svg{width:100%;height:auto;display:block}
-.trazo *{fill:none;stroke:var(--asfalto);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
-.trazo .llanta{stroke-width:20}
-.trazo .rin{stroke-width:3;stroke:var(--acero)}
-.trazo .eje{fill:var(--asfalto)}
-.trazo .disco{stroke:var(--acero);stroke-width:6;stroke-dasharray:6 5}
-.trazo .pinon{stroke-dasharray:4 4;stroke-width:6}
-.trazo .cadena{stroke-dasharray:3 5;stroke-width:4}
-.trazo .motor{fill:#CFCAC0}
-.trazo .aleta{stroke-width:3;stroke:var(--acero)}
-.trazo .escape{stroke-width:12;stroke:var(--acero)}
-.trazo .bateria{fill:#CFCAC0}
-.trazo .tanque{fill:var(--rojo)}
-.trazo .sillin{fill:var(--asfalto)}
-.trazo .barra{stroke-width:7}
-.trazo .manubrio{stroke-width:7}
-.trazo .farola{fill:var(--ambar)}
-.trazo .guarda{stroke-width:6}
-.puntos g{cursor:pointer}
-.puntos circle{fill:var(--asfalto);stroke:var(--papel);stroke-width:3;transition:fill .2s,transform .2s;transform-box:fill-box;transform-origin:center}
-.puntos text{fill:#fff;font:800 18px var(--disp);text-anchor:middle;pointer-events:none}
-.puntos g.on circle,.puntos g:hover circle{fill:var(--rojo);transform:scale(1.25)}
-.partes{list-style:none;margin:0;padding:0;border-top:2px solid var(--asfalto)}
-.partes li{border-bottom:1px solid var(--linea)}
-.partes button{width:100%;display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;text-align:left;padding:12px 6px;background:none;border:0;cursor:pointer;color:inherit;font:inherit;transition:background .15s}
-.partes .n{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--asfalto);color:#fff;font:800 18px var(--disp)}
-.partes b{display:block;font:700 22px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.02em}
-.partes small{display:block;color:#4C535B;font-size:15.5px;line-height:1.4}
-.partes button:hover,.partes button.on{background:#fff}
-.partes button.on .n{background:var(--rojo)}
+/* lubricantes */
+.lubri{padding:130px 0}
+.lubri-in{display:grid;grid-template-columns:1fr 240px;gap:60px;align-items:center}
+.lubri h2{font-size:clamp(36px,5vw,60px);font-weight:800;max-width:15ch}
+.lubri p{color:#a1a1a6;font-size:19px;margin-top:20px;max-width:46ch}
+.varilla{position:relative;height:340px;display:flex;justify-content:center}
+.var-tubo{width:22px;height:100%;border-radius:12px;background:#1d1d1f;overflow:hidden;display:flex;align-items:flex-end;box-shadow:inset 0 0 0 1px #333}
+.var-nivel{width:100%;height:8%;background:linear-gradient(#e0b54d,#9b6d14);transition:height 1.6s cubic-bezier(.2,.8,.2,1)}
+.varilla span{position:absolute;left:calc(50% + 24px);font-size:12px;font-weight:600;color:#86868b}
+.v-max{top:18%}.v-min{top:62%}
+.varilla::before,.varilla::after{content:"";position:absolute;left:calc(50% - 20px);width:40px;height:1px;background:#444}
+.varilla::before{top:calc(18% + 8px)}.varilla::after{top:calc(62% + 8px)}
 
-/* Lubricantes */
-.lubricantes{background:var(--ambar);color:var(--asfalto)}
-.lub-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:50px;align-items:center}
-.lubricantes .grande{color:var(--asfalto);margin:20px 0 12px}
-.lubricantes p{max-width:46ch}
-.lubricantes .btn{margin-top:14px}
-.varilla{display:grid;place-items:center}
-.var-barra{position:relative;width:26px;height:300px;background:var(--asfalto);border-radius:13px}
-.var-nivel{position:absolute;left:4px;right:4px;bottom:4px;height:12%;border-radius:10px;background:#8A5A00;transition:height 1.6s cubic-bezier(.3,.7,.2,1)}
-.lubricantes.ver .var-nivel{height:72%}
-.var-max,.var-min{position:absolute;left:40px;font:800 18px var(--disp);letter-spacing:.1em}
-.var-max::before,.var-min::before{content:"";position:absolute;left:-40px;top:50%;width:34px;height:3px;background:var(--asfalto)}
-.var-max{top:20%}.var-min{top:68%}
+/* pasos */
+.como{padding:120px 0;background:#fff}
+.como h2{font-size:clamp(36px,5vw,60px);font-weight:800}
+.pasos{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:56px}
+.pasos span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--tinta);color:#fff;font-weight:700;font-family:var(--t);margin-bottom:18px}
+.pasos h3{font-size:22px}
+.pasos p{color:var(--gris);margin-top:8px}
 
-/* Accesorios */
-.acc-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--asfalto)}
-.acc-lista li{display:flex;align-items:center;gap:14px;padding:22px 8px;border-bottom:1px solid var(--linea)}
-.acc-lista li:not(:nth-child(3n)){border-right:1px solid var(--linea)}
-.acc-lista .i{width:32px;height:32px;color:var(--rojo)}
-.acc-lista b{font:700 24px var(--disp);text-transform:uppercase}
+/* ubicación */
+.ubica{padding:120px 0}
+.ubica-in{display:grid;grid-template-columns:1fr 280px;gap:60px;align-items:center}
+.ubica h2{font-size:clamp(36px,5vw,60px);font-weight:800}
+.datos{margin:36px 0 32px;border-top:1px solid #333}
+.datos div{display:grid;grid-template-columns:170px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid #333}
+.datos dt{display:flex;align-items:center;gap:10px;color:#a1a1a6}
+.datos dt svg{width:20px;height:20px;color:var(--verde)}
+.datos em{color:#86868b}
+.sello-grande{width:260px;height:260px;opacity:.95}
+.pie{background:#000;color:#86868b;font-size:14px;border-top:1px solid #222}
+.pie-in{display:flex;justify-content:space-between;gap:16px;padding-top:28px;padding-bottom:28px;flex-wrap:wrap}
+.pie strong{color:#f5f5f7}
+.credito a{color:var(--verde)}
 
-/* Cómo pedir: mojones de kilómetro */
-.pedir{background:var(--grafito);color:var(--papel)}
-.pasos{list-style:none;margin:44px 0 40px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:30px;position:relative}
-.pasos::before{content:"";position:absolute;left:30px;right:30px;top:34px;height:4px;background:repeating-linear-gradient(90deg,var(--ambar) 0 26px,transparent 26px 44px)}
-.pasos li{position:relative;display:grid;gap:16px}
-.km{width:68px;height:68px;display:grid;place-items:center;background:var(--papel);color:var(--asfalto);font:800 34px var(--disp);border-radius:8px 8px 34px 34px;border-top:10px solid var(--rojo);box-sizing:border-box}
-.pasos b{font:700 28px var(--disp);text-transform:uppercase}
-.pasos p{margin:4px 0 0;color:#C2C8CE;max-width:30ch}
+/* lista */
+.velo{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;backdrop-filter:blur(4px)}
+.lista{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:#fff;z-index:41;display:flex;flex-direction:column;animation:lado .3s ease}
+@keyframes lado{from{transform:translateX(40px);opacity:0}}
+.lista-cab{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #e8e8ed}
+.lista-cab h2{font-size:26px;font-weight:800}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--claro);display:grid;place-items:center;cursor:pointer}
+.x svg{width:18px;height:18px}
+#items{list-style:none;overflow:auto;flex:1;padding:8px 24px}
+#items li{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:16px 0;border-bottom:1px solid #f0f0f2}
+#items .n{font-weight:600;font-size:15px}
+#items .p{color:var(--gris);font-size:14px}
+.cant{display:flex;align-items:center;gap:4px;grid-row:span 2}
+.cant button{width:36px;height:36px;border-radius:50%;border:1px solid #d2d2d7;background:#fff;cursor:pointer;display:grid;place-items:center}
+.cant button svg{width:14px;height:14px}
+.cant b{min-width:22px;text-align:center}
+.lista-vacia{padding:40px 24px;color:var(--gris);text-align:center}
+.lista-pie{padding:16px 24px 24px;border-top:1px solid #e8e8ed;display:grid;gap:12px}
+.lista-pie label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.lista-pie input{height:48px;border-radius:12px;border:1px solid #d2d2d7;padding:0 14px;font-size:16px;font-weight:400}
+.total{display:flex;justify-content:space-between;align-items:baseline;color:var(--gris)}
+.total strong{color:var(--tinta);font-size:22px;font-family:var(--t)}
+.ancho-total{width:100%}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px}
+.modal-caja{background:#fff;border-radius:24px;padding:28px;max-width:480px;width:100%}
+.modal-caja h2{font-size:24px}
+.modal-caja p{color:var(--gris);margin:10px 0 16px;font-size:15px}
+.modal-caja pre{white-space:pre-wrap;background:#e7fbd9;border-radius:14px;padding:16px;font-family:var(--c);font-size:15px;margin-bottom:18px;max-height:40vh;overflow:auto}
 
-/* Ubicación */
-.ubi-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:50px;align-items:center}
-.datos{margin:30px 0 30px;border-top:2px solid var(--asfalto)}
-.datos div{display:grid;grid-template-columns:170px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--linea)}
-.datos dt{display:flex;align-items:center;gap:8px;font:700 19px var(--disp);text-transform:uppercase;letter-spacing:.04em}
-.datos dt .i{color:var(--rojo)}
-.datos dd{margin:0;font-weight:500}
-.pc{display:inline-block;font-size:14px;font-weight:600;color:#8A5A00;background:#FCEBC6;padding:1px 8px;border-radius:4px}
-.senal{display:grid;justify-items:center}
-.senal-placa{background:#0E6B3A;color:#fff;border:5px solid #fff;outline:3px solid #0E6B3A;border-radius:10px;padding:22px 30px;text-align:center;display:grid;gap:6px;min-width:260px;transform:rotate(-2deg)}
-.senal-placa small{font:600 18px var(--disp);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
-.senal-placa b{font:800 64px/1 var(--disp);letter-spacing:.06em}
-.senal-placa span{font:600 16px var(--disp);letter-spacing:.06em;text-transform:uppercase}
-.senal-poste{width:16px;height:120px;background:linear-gradient(90deg,#8D959E,#C7CDD3,#8D959E)}
-
-.pie{background:var(--asfalto);color:#AEB6BF;padding:44px 0}
-.pie-grid{display:grid;grid-template-columns:auto 1fr auto;gap:30px;align-items:center}
-.pie p{margin:0;font-size:15px}
-.marca-pie .marca-txt b{color:#fff}
-.hecho a{color:var(--ambar)}
-
-/* Ventana del mensaje de prueba */
-.aviso{position:fixed;inset:0;z-index:80;background:rgba(10,12,14,.7);display:grid;place-items:center;padding:20px}
-.aviso-caja{position:relative;background:var(--papel);border-radius:10px;padding:28px;max-width:460px;width:100%;border-top:8px solid var(--wa)}
-.aviso-caja h2{font:800 30px/1 var(--disp);text-transform:uppercase;margin:0 0 12px}
-.aviso-caja blockquote{margin:14px 0;padding:14px 16px;background:#DCF8C6;border-radius:8px 8px 8px 0;font-size:17px}
-.cerrar{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
-.cerrar .i{width:24px;height:24px}
-
-.revela{opacity:0;transform:translateY(20px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
-.revela.ver{opacity:1;transform:none}
-
-@media (max-width:960px){
-  .top nav{position:fixed;top:66px;left:10px;right:10px;flex-direction:column;gap:0;background:var(--asfalto);border:2px solid var(--ambar);border-radius:8px;padding:8px 14px;display:none}
-  .top nav.abierto{display:flex}
-  .top nav a{padding:14px 4px;border-bottom:1px solid #333A41;font-size:20px}
-  .menu{display:grid}
-  .top .btn-chico{margin-left:auto}
-  .hero-grid,.des-grid,.lub-grid,.ubi-grid,.sec-cab{grid-template-columns:1fr}
-  .etiqueta{transform:none}
-  .varilla{display:none}
-  .acc-lista{grid-template-columns:1fr 1fr}
-  .acc-lista li{border-right:0!important}
-  .acc-lista li:nth-child(odd){border-right:1px solid var(--linea)!important}
-  .pasos{grid-template-columns:1fr;gap:26px}
-  .pasos::before{left:32px;right:auto;top:30px;bottom:30px;width:4px;height:auto;background:repeating-linear-gradient(180deg,var(--ambar) 0 26px,transparent 26px 44px)}
-  .pasos li{grid-template-columns:68px 1fr}
-  .pie-grid{grid-template-columns:1fr}
-}
-@media (max-width:560px){
-  .top{gap:12px}
-  .marca-txt small{display:none}
-  .btn-chico span{display:none}
-  .btn-chico{width:46px;padding:0}
-  .acc-lista{grid-template-columns:1fr}
-  .acc-lista li{border-right:0!important}
+@media (max-width:820px){
+  .menu{display:none}
+  .bolsa{margin-left:auto}
+  .tres,.pasos{grid-template-columns:1fr;gap:28px}
+  .filtros{grid-template-columns:1fr}
+  .lubri-in,.ubica-in{grid-template-columns:1fr}
+  .varilla{height:200px}
+  .sello-grande{width:160px;height:160px}
   .datos div{grid-template-columns:1fr;gap:4px}
-  .senal-placa b{font-size:48px}
-  .etiqueta{padding:0 18px 18px}.etq-cab{margin:0 -18px 4px;padding:14px 18px}
-  .ref{display:none}
+  .capa-portada{top:6vh}
+  .capa-parte{left:20px;right:20px;bottom:96px;max-width:none}
+  .capa-parte p{font-size:16px;margin:6px 0 14px}
+  .chips-partes{justify-content:flex-start;bottom:20px}
+  .pista{display:none}
+  .promesa,.catalogo,.lubri,.como,.ubica{padding:80px 0}
+  .rejilla{grid-template-columns:1fr 1fr;gap:12px}
+  .prod-info{padding:14px}
+  .prod-info h3{font-size:15px}
+  .prod-pie{flex-direction:column;align-items:stretch}
+  .agregar{justify-content:center}
 }
-@media (prefers-reduced-motion:reduce){
-  *{animation:none!important;transition:none!important}
-  html{scroll-behavior:auto}
-  .revela{opacity:1;transform:none}
-  .var-nivel{height:72%}
-}
-
-/* ===== Identidad de Inversiones Durval S.A.S (sus publicaciones de Facebook) =====
-   Negro de fondo, verde laurel brillante, blanco. Mayúsculas inclinadas y frases con espacio amplio, como en sus piezas. */
-:root{--asfalto:#0B0B0B;--grafito:#141714;--ambar:#4CE01E;--rojo:#2FA80E;--verde:#4CE01E;--verde2:#2FA80E;--disp:"Montserrat",system-ui,sans-serif}
-.cinta{background:var(--verde);color:#0B0B0B}
-.top{border-bottom-color:var(--verde)}
-.logo{width:56px;height:auto}
-.marca-txt b{font:800 22px/1 var(--disp);letter-spacing:.02em}
-.top nav a{font:600 15px var(--disp);letter-spacing:.06em}
-.btn{font:800 16px/1 var(--disp);letter-spacing:.06em;border-radius:4px}
-.btn-wa{background:var(--verde);color:#0B0B0B;box-shadow:0 3px 0 #1E7A06}
-.btn-wa:hover{background:#63EE36}
-.btn-oscuro{color:var(--verde)}
-/* portada: el mostrador verde del almacén y el negro de sus piezas */
-.hero::before{background:radial-gradient(55% 70% at 80% 35%,rgba(76,224,30,.16),transparent 70%)}
-.via i{background:repeating-linear-gradient(90deg,var(--verde) 0 70px,transparent 70px 120px)}
-.hero-logo{width:150px;height:auto;margin:0 0 18px;display:block}
-.lugar{display:none}
-.hero h1{font:800 italic clamp(2.8rem,6.4vw,5.6rem)/.95 var(--disp);letter-spacing:-.01em;max-width:none;margin:0 0 14px}
-.hero h1 span{display:block}
-.hero h1 .verde{color:var(--verde)}
-.sub{margin:0 0 22px;padding-top:16px;border-top:2px solid var(--verde);display:inline-block;font:500 clamp(1.05rem,1.8vw,1.35rem) var(--disp);letter-spacing:.18em;color:#E7E7E7}
-.pruebas li{font:700 15px var(--disp);letter-spacing:.08em}
-.pruebas .i{color:var(--verde)}
-.etq-cab{background:#0B0B0B;color:#fff;border-bottom:4px solid var(--verde)}
-.etq-cab h2{font:800 italic 22px/1.1 var(--disp);letter-spacing:0}
-.hueco{background:var(--verde);box-shadow:none}
-.etiqueta select:focus,.etiqueta input:focus{box-shadow:0 0 0 3px rgba(76,224,30,.45)}
-.titulo{font:800 italic clamp(2.2rem,4.6vw,3.8rem)/1 var(--disp);letter-spacing:-.01em}
-.partes b,.acc-lista b,.pasos b,.datos dt{font-family:var(--disp);font-weight:700;letter-spacing:.02em}
-.partes b{font-size:18px}.acc-lista b{font-size:19px}.pasos b{font-size:22px}.datos dt{font-size:15px}
-.partes .n,.puntos text,.km{font-family:var(--disp)}
-.puntos g.on circle,.puntos g:hover circle{fill:var(--verde2)}
-.partes button.on .n{background:var(--verde2)}
-.trazo .tanque{fill:var(--verde2)}
-.trazo .farola{fill:#fff}
-.lubricantes{background:var(--verde)}
-.var-nivel{background:#0B0B0B}
-.acc-lista .i{color:var(--verde2)}
-.km{border-top-color:var(--verde)}
-.pasos::before{background:repeating-linear-gradient(90deg,var(--verde) 0 26px,transparent 26px 44px)}
-.datos dt .i{color:var(--verde2)}
-.senal-placa{background:#0B0B0B;outline-color:#0B0B0B;border-color:var(--verde)}
-.senal-placa b{font:800 italic 56px/1 var(--disp)}
-.senal-placa small,.senal-placa span{font-family:var(--disp);font-size:14px}
-.hecho a{color:var(--verde)}
-.marca-pie .logo{width:80px}
-.marca-pie small{color:var(--verde)!important;font-style:italic;display:block!important}
-.aviso-caja{border-top-color:var(--verde)}
-.aviso-caja h2{font:800 italic 26px/1.1 var(--disp)}
-@media (max-width:960px){.pasos::before{background:repeating-linear-gradient(180deg,var(--verde) 0 26px,transparent 26px 44px)}.top nav{border-color:var(--verde)}}
-@media (max-width:560px){.logo{width:46px}.marca-txt b{font-size:18px}.hero-logo{width:120px}.sub{letter-spacing:.1em}}
-/* Sello "Calidad Durval": dorado, estampado sobre la etiqueta como su pieza de Facebook */
-.sello-calidad{position:absolute;z-index:3;top:-58px;right:-44px;width:150px;height:150px;color:#D9B45A;transform:rotate(-12deg);filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));animation:estampa .7s .5s cubic-bezier(.2,1.5,.4,1) both}
-@keyframes estampa{from{opacity:0;transform:rotate(-30deg) scale(1.8)}}
-.etiqueta{margin-top:40px}
-/* franjas verdes de carrera con cuadros, a los lados de la portada */
-.franjas span{position:absolute;top:-10%;bottom:-10%;width:120px;transform:skewX(-18deg);background:linear-gradient(90deg,transparent 0 18px,var(--verde) 18px 30px,transparent 30px 44px,var(--verde) 44px 50px,transparent 50px 62px),repeating-conic-gradient(#0B0B0B 0 25%,var(--verde) 0 50%) 76px 0/20px 20px no-repeat;background-repeat:no-repeat,repeat-y;background-size:100% 100%,20px 20px;background-position:0 0,76px 0;opacity:.85;pointer-events:none}
-.franjas span:first-child{left:-70px}
-.franjas span:last-child{right:-60px;transform:skewX(-18deg) scaleX(-1)}
-@media (max-width:960px){.sello-calidad{top:-50px;right:-6px;width:118px;height:118px}.franjas span{width:70px;opacity:.6}.franjas span:first-child{left:-50px}.franjas span:last-child{right:-50px}}
-@media (prefers-reduced-motion:reduce){.sello-calidad{animation:none}}
-.var-nivel{background:#D9B45A}
-.nota{color:#545B62}
-.etq-cab{gap:0;padding-right:110px}
-@media (max-width:960px){.etq-cab{padding-right:100px}}
-.etq-cab{padding-right:140px}
-.etq-cab h2{min-width:0}
-.nota,#despiece .nota{color:#3A4046}
-@media (max-width:960px){.etq-cab{padding-right:118px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
