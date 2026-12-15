@@ -1,4 +1,4 @@
-import { crearMoto } from './moto3d.js?v=12';
+import { crearMoto } from './moto3d.js?v=13';
 
 const D = window.DURVAL, db = D.cargar(), $ = s => document.querySelector(s);
 const WA = (db.ajustes.wa || '').replace(/\D/g, '');
@@ -35,6 +35,7 @@ const TEXTOS = {
 };
 const ORDEN = ['motor', 'frenos', 'arrastre', 'suspension', 'electrico', 'luces', 'llantas', 'carroceria', 'lubricantes'];
 let moto = null, fijo = null;
+const portada = v => ['#capaPortada', '#capaPie'].forEach(s => $(s).classList.toggle('fuera', !v));
 const chips = $('#chipsPartes');
 chips.innerHTML = ORDEN.map(c => `<button type="button" data-p="${c}" aria-pressed="false">${D.CATS[c].n}</button>`).join('');
 
@@ -56,13 +57,13 @@ $('#parteVer').onclick = () => irCategoria($('#capaParte').dataset.cat);
 
 try {
   moto = crearMoto($('#lienzo'), {
-    onPick(cat) { fijo = cat; if (moto) moto.setExplode(1); $('#capaPortada').classList.add('fuera'); mostrarParte(cat); }
+    onPick(cat) { fijo = cat; if (moto) moto.setExplode(1); portada(false); mostrarParte(cat); }
   });
 } catch (e) { console.warn('3D no disponible', e); $('#lienzo').hidden = true; }
 
 chips.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  fijo = b.dataset.p; moto && moto.setExplode(1); $('#capaPortada').classList.add('fuera'); mostrarParte(fijo);
+  fijo = b.dataset.p; moto && moto.setExplode(1); portada(false); mostrarParte(fijo);
 });
 $('#desarmar').onclick = () => {
   const esc = $('.escena');
@@ -76,11 +77,11 @@ function alBajar() {
   if (moto) moto.setGiro(p * Math.PI * 1.2 - 0.35);
   if (p < 0.1) {
     if (ultimo !== -2) { fijo = null; mostrarParte(null); ultimo = -2; }
-    $('#capaPortada').classList.remove('fuera');
+    portada(true);
     moto && moto.setExplode(0);
     return;
   }
-  $('#capaPortada').classList.add('fuera');
+  portada(false);
   moto && moto.setExplode(Math.min(1, (p - 0.1) / 0.14));
   if (p < 0.24) { if (!fijo && ultimo !== -3) { mostrarParte(null); ultimo = -3; } return; }
   const i = Math.min(ORDEN.length - 1, Math.floor(((p - 0.24) / 0.76) * ORDEN.length));
