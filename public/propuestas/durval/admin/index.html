@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;1,800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=12">
+<link rel="stylesheet" href="admin.css?v=13">
 </head>
 <body>
 <aside class="cinta">Vista previa del panel. Los datos son de ejemplo y se guardan solo en este navegador. <a href="../">Volver a la página</a></aside>
@@ -22,6 +22,7 @@
     <button type="button" data-v="productos"><svg><use href="#i-package"/></svg>Productos</button>
     <button type="button" data-v="inventario"><svg><use href="#i-cube"/></svg>Inventario<span class="burbuja" id="nInv" hidden></span></button>
     <button type="button" data-v="ventas"><svg><use href="#i-receipt"/></svg>Ventas</button>
+    <button type="button" data-v="facturas"><svg><use href="#i-printer"/></svg>Facturas</button>
     <button type="button" data-v="gastos"><svg><use href="#i-currency-circle-dollar"/></svg>Gastos</button>
     <button type="button" data-v="contabilidad"><svg><use href="#i-chart-line-up"/></svg>Contabilidad</button>
     <button type="button" data-v="clientes"><svg><use href="#i-users"/></svg>Clientes</button>
@@ -36,6 +37,8 @@
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="../iconos.js"></script>
 <script src="../data.js?v=12"></script>
-<script src="admin.js?v=12"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="factura.js?v=3"></script>
+<script src="admin.js?v=13"></script>
 </body>
 </html>

@@ -62,7 +62,7 @@ export function crearMoto(canvas, { onPick, url = 'moto.glb', alListo } = {}) {
   scene.add(piso);
 
   const root = new THREE.Group();
-  root.position.y = -0.5;
+  root.position.y = -0.62;
   scene.add(root);
 
   const partes = [], mallas = [];
@@ -121,9 +121,9 @@ export function crearMoto(canvas, { onPick, url = 'moto.glb', alListo } = {}) {
     for (const [zona, g] of Object.entries(grupos)) {
       g.userData.cat = zona.replace(/[TD]$/, '');
       root.add(g);
-      partes.push({ g, cat: g.userData.cat, off: (SALIDA[zona] || V(0, 0.3, 0)).clone() });
+      const cz = new THREE.Box3().setFromObject(g).getCenter(V(0, 0, 0)); cz.y += root.position.y;
+      partes.push({ g, cat: g.userData.cat, off: V(0, 0, 0), centro: cz });
     }
-    root.position.y = -alto / 2;
     listo = true;
     alListo && alListo();
   }, undefined, e => console.warn('No se pudo cargar la moto', e));
@@ -143,14 +143,14 @@ export function crearMoto(canvas, { onPick, url = 'moto.glb', alListo } = {}) {
 
   // ---------- interacción ----------
   let dist = 5; const DIR = V(1.7, 0.75, 3).normalize(); const OBJ = V(0, 0, 0);
-  let explode = 0, explodeMeta = 0, foco = null, giro = 0;
+  let explode = 0, explodeMeta = 0, foco = null, giro = 0, zoom = 1;
   function setFoco(cat) {
     foco = cat;
     for (const m of mallas) {
       const b = m.userData.base;
       if (!cat) { m.material = b; continue; }
-      if (m.userData.cat === cat) m.material = b;
-      else { const c = b.clone(); c.transparent = true; c.opacity = 0.12; c.depthWrite = false; m.material = c; }
+      if (m.userData.cat === cat) { const c = b.clone(); c.emissive = new THREE.Color(0x35c614); c.emissiveIntensity = 0.55; m.material = c; }
+      else { const c = b.clone(); c.color = c.color.clone().lerp(new THREE.Color(0xffffff), 0.55); m.material = c; }
     }
   }
 
@@ -200,11 +200,14 @@ export function crearMoto(canvas, { onPick, url = 'moto.glb', alListo } = {}) {
     if (!controls) root.rotation.y += (giro - root.rotation.y) * Math.min(1, dt * 4);
     else if (!reduce && !foco && e < 0.02) root.rotation.y += dt * 0.1;
     const altoV = canvas.clientWidth / canvas.clientHeight < 0.8;
-    OBJ.set(0, 0.12 - e * (altoV ? 0.2 : 0.1), 0);
-    root.scale.setScalar(1 - e * (altoV ? 0.15 : 0.18));
+    const zs = foco ? partes.filter(p => p.cat === foco) : [];
+    const meta = V(0, 0.12 - e * (altoV ? 0.25 : 0), 0);
+    if (zs.length) { meta.set(0, 0, 0); zs.forEach(p => meta.add(p.centro.clone().applyAxisAngle(V(0, 1, 0), root.rotation.y))); meta.divideScalar(zs.length); meta.multiplyScalar(0.5); if (altoV) meta.y -= 0.3; else meta.x -= 0.5; }
+    OBJ.lerp(meta, Math.min(1, dt * 4));
+    zoom += ((zs.length ? 0.9 : 1) - zoom) * Math.min(1, dt * 4);
     piso.position.y = root.position.y;
-    if (controls) { const off = camera.position.clone().sub(controls.target).setLength(dist); controls.target.copy(OBJ); camera.position.copy(OBJ).add(off); controls.update(); }
-    else { camera.position.copy(OBJ).addScaledVector(DIR, dist); camera.lookAt(OBJ); }
+    if (controls) { const off = camera.position.clone().sub(controls.target).setLength(dist * zoom); controls.target.copy(OBJ); camera.position.copy(OBJ).add(off); controls.update(); }
+    else { camera.position.copy(OBJ).addScaledVector(DIR, dist * zoom); camera.lookAt(OBJ); }
     renderer.render(scene, camera);
   });
 

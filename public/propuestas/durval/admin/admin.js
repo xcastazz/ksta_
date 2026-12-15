@@ -188,7 +188,7 @@
       const bar = (o) => { const m = Math.max(...Object.values(o), 1); return Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="barra-f"><span>${esc(k)}</span><i style="width:${(v / m) * 100}%"></i><span class="num">${$p(v)}</span></div>`).join('') || '<p class="vacio">Sin datos.</p>'; };
       const iva = ing - ing / 1.19, comp = suma(cs, c => c.cant * c.costo);
       return `<div class="cab"><div><h1>Contabilidad</h1><p>Cuánto entra, cuánto sale y cuánto queda.</p></div>
-        <div class="acc filtro">${selPer('cPer', per)}<button class="btn" id="expL">${ico('download-simple')}Libro en Excel (CSV)</button><button class="btn" onclick="print()">${ico('printer')}Imprimir</button></div></div>
+        <div class="acc filtro">${selPer('cPer', per)}<button class="btn" id="expL">${ico('download-simple')}Libro en Excel (CSV)</button><button class="btn" id="facturar">${ico('receipt')}${(db.facturas || []).some(f => f.venta === v.id) ? 'Ver factura' : 'Hacer factura electrónica'}</button></div></div>
       <div class="kpis">
         <div class="kpi"><span>Ingresos por ventas</span><b>${$p(ing)}</b><small>${vs.length} ventas</small></div>
         <div class="kpi"><span>Ganancia bruta</span><b>${$p(ub)}</b><small>${ing ? Math.round(ub / ing * 100) : 0}% de margen</small></div>
@@ -227,14 +227,44 @@
       ${l.map(c => `<tr><td>${esc(c.n)}</td><td class="num">${c.k}</td><td class="num">${$p(c.t)}</td><td>${fCorta(c.u)}</td></tr>`).join('') || '<tr><td colspan="4" class="vacio">Aún no hay clientes con nombre.</td></tr>'}</tbody></table></div></section>`;
     },
 
+    facturas() {
+      const l = (db.facturas || []).slice().reverse(), sin = db.ventas.filter(v => !(db.facturas || []).some(f => f.venta === v.id)).slice(-8).reverse();
+      return `<div class="cab"><div><h1>Facturas</h1><p>${l.length} facturas electrónicas · ${$p(suma(l, f => f.total))}</p></div></div>
+      <p class="nota" style="margin-bottom:16px">Vista previa: las facturas tienen todo lo que pide la ley en Colombia, pero quedan marcadas como ejemplo. Para que sean válidas, la página se conecta con un proveedor tecnológico autorizado por la DIAN y con la resolución de numeración de Durval.</p>
+      <section class="panel"><h2>Facturas hechas</h2><div class="envolver"><table class="tabla"><thead><tr><th>Número</th><th>Fecha</th><th>Cliente</th><th>Documento</th><th>Pago</th><th class="num">Total</th><th></th></tr></thead><tbody>
+      ${l.map(f => `<tr><td><b>${esc(f.prefijo)}${f.numero}</b></td><td>${fLarga(f.fecha)}</td><td>${esc(f.comprador.nombre)}</td><td>${esc(f.comprador.tdoc)} ${esc(f.comprador.doc)}</td><td>${esc(f.forma)}</td><td class="num">${$p(f.total)}</td><td class="num"><button class="btn btn-chico" data-fac="${f.numero}">${ico('printer')}Ver</button></td></tr>`).join('') || '<tr><td colspan="7" class="vacio">Aún no hay facturas. Hazlas desde una venta.</td></tr>'}
+      </tbody></table></div></section>
+      <section class="panel"><h2>Ventas sin factura</h2><div class="envolver"><table class="tabla"><tbody>
+      ${sin.map(v => `<tr><td>${v.id}</td><td>${fLarga(v.fecha)}</td><td>${esc(v.cliente)}</td><td class="num">${$p(v.total)}</td><td class="num"><button class="btn btn-chico btn-p" data-facv="${v.id}">${ico('receipt')}Facturar</button></td></tr>`).join('') || '<tr><td class="vacio">Todas las ventas tienen factura.</td></tr>'}
+      </tbody></table></div></section>`;
+    },
     ajustes() {
-      const a = db.ajustes;
+      const a = db.ajustes, F = db.fiscal = Object.assign({}, window.DurvalFactura.FISCAL, db.fiscal || {});
       return `<div class="cab"><div><h1>Ajustes</h1><p>Estos datos salen en la página.</p></div></div>
       <section class="panel"><form class="form" id="fAj">
         <label class="campo">WhatsApp del almacén<input name="wa" inputmode="tel" value="${esc(a.wa)}" placeholder="Ej: 300 123 4567"></label>
         <label class="campo">Horario<input name="horario" value="${esc(a.horario)}" placeholder="Ej: Lunes a sábado, 8 a. m. a 6 p. m."></label>
         <label class="campo todo">Dirección<input name="direccion" value="${esc(a.direccion)}"></label>
         <div class="todo"><button class="btn btn-p">${ico('check')}Guardar</button></div>
+      </form></section>
+      <section class="panel"><h2>Datos para facturar</h2><p class="nota" style="margin-bottom:12px">Salen en cada factura electrónica. Los da el RUT y la resolución de numeración que entrega la DIAN.</p>
+      <form class="form" id="fFis">
+        <label class="campo todo">Razón social<input name="razon" value="${esc(F.razon)}"></label>
+        <label class="campo">NIT (sin dígito de verificación)<input name="nit" inputmode="numeric" value="${esc(F.nit)}" placeholder="Por confirmar"></label>
+        <label class="campo">Dígito de verificación<input name="dv" inputmode="numeric" maxlength="1" value="${esc(F.dv)}"></label>
+        <label class="campo">Régimen<select name="regimen">${['Responsable de IVA', 'No responsable de IVA', 'Régimen Simple de Tributación'].map(r => `<option${r === F.regimen ? ' selected' : ''}>${r}</option>`).join('')}</select></label>
+        <label class="campo">IVA de los productos (%)<input name="iva" type="number" min="0" max="19" value="${F.iva}"></label>
+        <label class="campo todo">Actividad económica (CIIU)<input name="actividad" value="${esc(F.actividad)}"></label>
+        <label class="campo todo">Dirección fiscal<input name="direccion" value="${esc(F.direccion)}" placeholder="Por confirmar"></label>
+        <label class="campo">Teléfono<input name="telefono" value="${esc(F.telefono)}"></label>
+        <label class="campo">Correo de facturación<input name="correo" type="email" value="${esc(F.correo)}"></label>
+        <label class="campo">Resolución DIAN No.<input name="resolucion" inputmode="numeric" value="${esc(F.resolucion)}" placeholder="Por confirmar"></label>
+        <label class="campo">Fecha de la resolución<input name="resFecha" type="date" value="${esc(F.resFecha)}"></label>
+        <label class="campo">Prefijo<input name="prefijo" value="${esc(F.prefijo)}"></label>
+        <label class="campo">Vigencia (meses)<input name="vigencia" type="number" min="1" value="${F.vigencia}"></label>
+        <label class="campo">Numeración desde<input name="desde" type="number" min="1" value="${F.desde}"></label>
+        <label class="campo">Hasta<input name="hasta" type="number" min="1" value="${F.hasta}"></label>
+        <div class="todo"><button class="btn btn-p">${ico('check')}Guardar datos para facturar</button></div>
       </form></section>
       <section class="panel"><h2>Datos</h2><div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn" id="copia">${ico('download-simple')}Descargar copia de seguridad</button>
@@ -354,7 +384,12 @@
         csv('libro-durval.csv', filas);
       };
     },
+    facturas() {
+      V.querySelectorAll('[data-fac]').forEach(b => b.onclick = () => window.DurvalFactura.imprimir(db.facturas.find(f => f.numero === +b.dataset.fac), db.fiscal));
+      V.querySelectorAll('[data-facv]').forEach(b => b.onclick = () => facturar(db.ventas.find(v => v.id === b.dataset.facv)));
+    },
     ajustes() {
+      $('#fFis').onsubmit = e => { e.preventDefault(); const f = e.target; ['razon', 'nit', 'dv', 'regimen', 'actividad', 'direccion', 'telefono', 'correo', 'resolucion', 'resFecha', 'prefijo'].forEach(k => db.fiscal[k] = f[k].value.trim()); ['iva', 'vigencia', 'desde', 'hasta'].forEach(k => db.fiscal[k] = +f[k].value || 0); guardar(); toast('Datos para facturar guardados'); };
       $('#fAj').onsubmit = e => { e.preventDefault(); const f = e.target; Object.assign(db.ajustes, { wa: f.wa.value.trim(), horario: f.horario.value.trim(), direccion: f.direccion.value.trim() }); guardar(); toast('Guardado. Ya se ve en la página.'); };
       $('#copia').onclick = () => bajar('durval-copia.json', JSON.stringify(db, null, 1), 'application/json');
       $('#reinicio').onclick = () => { if (confirm('¿Borrar todo y volver a los datos de ejemplo?')) { db = D.reiniciar(); db.compras = []; ir('resumen'); toast('Listo'); } };
@@ -369,12 +404,15 @@
       <table class="tabla"><tbody>${v.items.map(i => `<tr><td>${i.cant} × ${esc(i.nombre)}</td><td class="num">${$p(i.cant * i.precio)}</td></tr>`).join('')}
       <tr><td><b>Total</b></td><td class="num"><b>${$p(v.total)}</b></td></tr></tbody></table>
       <div class="modal-pie"><button class="btn btn-r" id="anular">${ico('arrow-counter-clockwise')}Anular venta</button><button class="btn" onclick="print()">${ico('printer')}Imprimir</button><button class="btn btn-p" data-cerrar>Listo</button></div>`,
-      c => c.querySelector('#anular').onclick = () => {
+      c => { c.querySelector('#facturar').onclick = () => { cerrarModal(); facturar(v); }; c.querySelector('#anular').onclick = () => {
+        if ((db.facturas || []).some(f => f.venta === v.id)) return alert('Esta venta ya tiene factura electrónica. Para anularla se hace una nota crédito (la hace el contador o el proveedor de facturación).');
         if (!confirm('¿Anular esta venta? Los productos vuelven al inventario.')) return;
         v.items.forEach(i => { const p = prod(i.id); if (p) p.stock += i.cant; });
         db.ventas = db.ventas.filter(x => x !== v); guardar(); cerrarModal(); ir(actual); toast('Venta anulada');
-      });
+      }; });
   }
+
+  function facturar(v) { window.DurvalFactura.abrir({ venta: v, db, guardar: () => { guardar(); if (actual === 'facturas') ir('facturas'); }, modal, cerrar: cerrarModal, toast }); }
 
   function entrada() {
     modal(`<h2 id="mTit">Entrada de mercancía</h2><form class="form">

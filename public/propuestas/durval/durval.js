@@ -1,4 +1,4 @@
-import { crearMoto } from './moto3d.js?v=13';
+import { crearMoto } from './moto3d.js?v=15';
 
 const D = window.DURVAL, db = D.cargar(), $ = s => document.querySelector(s);
 const WA = (db.ajustes.wa || '').replace(/\D/g, '');
@@ -35,7 +35,7 @@ const TEXTOS = {
 };
 const ORDEN = ['motor', 'frenos', 'arrastre', 'suspension', 'electrico', 'luces', 'llantas', 'carroceria', 'lubricantes'];
 let moto = null, fijo = null;
-const portada = v => ['#capaPortada', '#capaPie'].forEach(s => $(s).classList.toggle('fuera', !v));
+const portada = v => { ['#capaPortada', '#capaPie'].forEach(s => $(s).classList.toggle('fuera', !v)); ['#chipsPartes', '#pista'].forEach(s => $(s).classList.toggle('oculto', v)); };
 const chips = $('#chipsPartes');
 chips.innerHTML = ORDEN.map(c => `<button type="button" data-p="${c}" aria-pressed="false">${D.CATS[c].n}</button>`).join('');
 
@@ -98,14 +98,23 @@ $('#fCats').innerHTML = `<button type="button" data-c="" aria-pressed="true">Tod
   Object.entries(D.CATS).map(([k, c]) => `<button type="button" data-c="${k}" aria-pressed="false">${ico(c.i)}${c.n}</button>`).join('');
 
 const sinTilde = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const VACIAS = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'para', 'mi', 'una', 'un', 'y', 'con', 'moto', 'motos', 'repuesto', 'repuestos', 'busco', 'necesito', 'que', 'en', 'a', 'por', 'original']);
+const raiz = w => w.length > 4 ? w.replace(/(es|s)$/, '') : w;
+const SINON = { frenos: 'freno frenar pastilla banda disco zapata', arrastre: 'cadena pinon corona sprocket transmision', motor: 'cilindro piston empaque embrague clutch', electrico: 'bateria bujia regulador cdi electrico', suspension: 'amortiguador retenedor barra tijera', luces: 'farola bombillo direccional stop luz led', llantas: 'llanta neumatico rin tubo', lubricantes: 'aceite lubricante grasa 4t 2t', carroceria: 'guardabarro sillin espejo tanque chasis', accesorios: 'casco guante candado protector' };
 function pintar() {
-  const t = sinTilde(q);
-  const lista = prods().filter(p =>
-    (!fCat || p.cat === fCat) &&
-    (!fMarca || p.motos.includes(fMarca) || p.motos.includes(D.TODAS)) &&
-    (!t || sinTilde(p.nombre + ' ' + p.ref + ' ' + D.CATS[p.cat].n + ' ' + p.motos.join(' ')).includes(t)));
+  // Búsqueda por palabras: ignora "de", "para", plurales y tildes; la marca escrita filtra por compatibilidad.
+  const palabras = sinTilde(q).replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).filter(w => w && !VACIAS.has(w)).map(raiz);
+  const marcasQ = D.MARCAS.filter(m => palabras.includes(raiz(sinTilde(m))));
+  const resto = palabras.filter(w => !marcasQ.some(m => raiz(sinTilde(m)) === w));
+  const base = prods().filter(p => (!fCat || p.cat === fCat) && (!fMarca || p.motos.includes(fMarca) || p.motos.includes(D.TODAS)) &&
+    (!marcasQ.length || p.motos.includes(D.TODAS) || marcasQ.some(m => p.motos.includes(m))));
+  const puntos = p => { const txt = ' ' + sinTilde(p.nombre + ' ' + p.ref + ' ' + D.CATS[p.cat].n + ' ' + (SINON[p.cat] || '')).replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).map(raiz).join(' ') + ' ';
+    return resto.filter(w => txt.includes(' ' + w) ).length; };
+  let lista = resto.length ? base.map(p => [p, puntos(p)]).filter(x => x[1] === resto.length).map(x => x[0]) : base;
+  let parecidos = false;
+  if (!lista.length && resto.length) { lista = base.map(p => [p, puntos(p)]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]).map(x => x[0]); parecidos = lista.length > 0; }
   $('#fCats').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === fCat)));
-  $('#resultado').textContent = lista.length ? `${lista.length} ${lista.length === 1 ? 'producto' : 'productos'}` : '';
+  $('#resultado').textContent = lista.length ? (parecidos ? 'No encontramos exactamente eso. Te mostramos lo más parecido: ' : '') + `${lista.length} ${lista.length === 1 ? 'producto' : 'productos'}` + (marcasQ.length ? ' para ' + marcasQ.join(' y ') : '') : '';
   $('#vacio').hidden = !!lista.length;
   $('#rejilla').innerHTML = lista.map(p => {
     const est = p.stock <= 0 ? ['agotado', 'Agotado'] : p.stock <= p.min ? ['poco', 'Últimas unidades'] : ['', 'Disponible'];
