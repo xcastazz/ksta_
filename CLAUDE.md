@@ -76,7 +76,7 @@ inicio, promo, opiniones, proyectos, manifiesto, servicios, plantillas, paquetes
 - **Ojo:** los proyectos gratis de Supabase se pausan tras 7 días sin uso. Si el panel falla, hay que entrar a supabase.com y reactivarlo.
 
 ### Otras páginas dentro de `public/`
-- `propuestas/<cliente>/`: vistas previas que se muestran al cliente antes de cerrar (ej. `propuestas/maak`, con camión 3D y letreros de carretera).
+- `propuestas/<cliente>/`: vistas previas que se muestran al cliente antes de cerrar (ej. `propuestas/maak`, con camión 3D y letreros de carretera; `propuestas/durval`, Inversiones Durval S.A.S de Chigorodó, almacén multimarca de repuestos de motos: su identidad de Facebook negro + verde laurel, sello dorado "Calidad Durval", buscador que arma el mensaje de WhatsApp y moto dibujada para tocar la parte; faltan su WhatsApp, horario, fotos y logo en archivo, la constante `WA` en `durval.js` activa los botones).
 - `auditoria-web/`, `paginas-web/`, `logos/`, `muestras/`: páginas de servicios y ejemplos.
 - `privacidad.html`, `robots.txt`, `sitemap.xml`.
 
