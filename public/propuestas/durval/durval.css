@@ -281,3 +281,24 @@ button.prod-foto{border:0;width:100%;cursor:pointer;font:inherit;padding:0}
 .ficha-nota{color:#86868b;font-size:13px;margin-top:auto;padding-top:22px}
 .ficha-x{position:absolute;top:14px;right:14px;z-index:2}
 @media (max-width:820px){.ficha{padding:0;align-items:end}.ficha-caja{grid-template-columns:1fr;border-radius:24px 24px 0 0;max-height:94svh}.ficha-3d{min-height:300px}.ficha-info{padding:22px 20px 28px}}
+
+/* celular: catálogo compacto en filas, categorías deslizables y portada más junta */
+.mas-prod{display:flex;margin:20px auto 0;background:#fff;color:var(--tinta);border:1px solid #d2d2d7}
+@media (max-width:820px){
+  .cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-20px;margin-right:-20px;padding:0 20px 4px;scroll-snap-type:x proximity}
+  .cats::-webkit-scrollbar{display:none}
+  .cats button{flex:none;scroll-snap-align:start}
+  .rejilla{grid-template-columns:1fr!important;gap:10px!important}
+  .prod{flex-direction:row;align-items:stretch;border-radius:18px}
+  button.prod-foto{aspect-ratio:auto;width:112px;min-height:128px;flex:none}
+  .prod-foto>svg{width:44px;height:44px}
+  .prod-foto .estado{display:none}
+  .prod-foto .ver3d{left:6px;right:6px;bottom:6px;font-size:11px;padding:4px 6px;justify-content:center}
+  .prod-info{padding:12px 14px}
+  .prod-info h3{font-size:15px}
+  .prod-info .compat{font-size:13px;margin-top:3px}
+  .prod-pie{flex-direction:row!important;align-items:center!important;padding-top:10px}
+  .prod-pie .precio{font-size:17px}
+  .prod-pie .agregar{min-height:44px;padding:0 14px;width:auto}
+  .capa-pie{bottom:clamp(40px,12vh,110px)}
+}

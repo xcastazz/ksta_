@@ -116,6 +116,9 @@ function pintar() {
   $('#fCats').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === fCat)));
   $('#resultado').textContent = lista.length ? (parecidos ? 'No encontramos exactamente eso. Te mostramos lo más parecido: ' : '') + `${lista.length} ${lista.length === 1 ? 'producto' : 'productos'}` + (marcasQ.length ? ' para ' + marcasQ.join(' y ') : '') : '';
   $('#vacio').hidden = !!lista.length;
+  const corto = matchMedia('(max-width:820px)').matches && !verTodo && lista.length > 8;
+  const total = lista.length; if (corto) lista = lista.slice(0, 8);
+  $('#masProd').hidden = !corto; $('#masProd').textContent = `Ver los ${total} productos`;
   $('#rejilla').innerHTML = lista.map(p => {
     const est = p.stock <= 0 ? ['agotado', 'Agotado'] : p.stock <= p.min ? ['poco', 'Últimas unidades'] : ['', 'Disponible'];
     const en = carrito.find(i => i.id === p.id);
@@ -130,6 +133,8 @@ function pintar() {
       </div></li>`;
   }).join('');
 }
+let verTodo = false;
+$('#masProd').onclick = () => { verTodo = true; pintar(); };
 function irCategoria(cat) { fCat = cat || ''; q = ''; $('#q').value = ''; pintar(); $('#catalogo').scrollIntoView({ behavior: 'smooth' }); }
 $('#fCats').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { fCat = b.dataset.c; pintar(); } });
 $('#fMarca').onchange = e => { fMarca = e.target.value; pintar(); };
