@@ -1,4 +1,4 @@
-import { crearMoto } from './moto3d.js?v=22';
+import { crearMoto } from './moto3d.js?v=25';
 
 const D = window.DURVAL, db = D.cargar(), $ = s => document.querySelector(s);
 const WA = (db.ajustes.wa || '').replace(/\D/g, '');
@@ -198,10 +198,10 @@ function abrirFicha(id) {
   $('#fPrecio').textContent = D.pesos(p.precio);
   const cat = piezaDe(p);
   $('#fPieza').textContent = cat ? 'Así se ubica en la moto: ' + D.CATS[cat].n.toLowerCase() + '. Modelo de referencia, la pieza real puede variar según tu moto.' : 'Accesorio para tu moto. Modelo de referencia.';
-  $('#fEnMoto').hidden = !cat; $('#fEnMoto').setAttribute('aria-pressed', 'false'); $('#fEnMoto').lastChild.textContent = 'Ver dónde va en la moto';
+  $('#fEnMoto').hidden = !cat; $('#fEnMoto').setAttribute('aria-pressed', 'true'); $('#fEnMoto').lastChild.textContent = 'Ver solo la pieza';
   pintarAgregarFicha();
   $('#ficha').hidden = false; document.body.style.overflow = 'hidden';
-  try { if (!visor) visor = crearMoto($('#fLienzo'), { pieza: true }); visor.mostrarPieza(cat, !!cat, ladoDe(p)); } catch (e) { $('#fLienzo').hidden = true; }
+  try { if (!visor) visor = crearMoto($('#fLienzo'), { pieza: true }); visor.mostrarPieza(cat, false, ladoDe(p)); } catch (e) { $('#fLienzo').hidden = true; }
   $('#fCerrar').focus();
 }
 function pintarAgregarFicha() { const en = carrito.find(i => i.id === fichaP.id); $('#fAgregar').innerHTML = ico(en ? 'check' : 'plus') + (en ? 'En tu lista' : 'Agregar a mi lista'); $('#fAgregar').classList.toggle('listo', !!en); }

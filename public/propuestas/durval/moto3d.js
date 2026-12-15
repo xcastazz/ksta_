@@ -166,11 +166,18 @@ export function crearMoto(canvas, { onPick, url = 'pulsar.glb?v=2', alListo, pie
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clock = new THREE.Clock();
   // modo pieza: muestra solo una categoría, centrada y girando (vista de producto)
-  let pendiente = null, solo = true, mira = null, radio = 1;
+  let ladoZ = null, pendiente = null, solo = true, mira = null, radio = 1, vaiven = 0;
   const cajaCat = () => {
     root.updateMatrixWorld(true);
     const b = new THREE.Box3(); const r0 = root.rotation.y; root.rotation.y = 0; root.updateMatrixWorld(true);
-    for (const x of mallas) if (x.visible && x.userData.cat === foco) b.expandByObject(x);
+    const lista = mallas.filter(x => x.visible && x.userData.cat === foco && (!ladoZ || x.userData.zona === ladoZ));
+    if (!solo && lista.length > 1) {
+      // sin lado: se enfoca el grupo alrededor de la malla más grande (ej. la farola, no también el stop)
+      const tam = x => new THREE.Box3().setFromObject(x).getSize(V(0, 0, 0)).length();
+      const mayor = lista.reduce((a, x) => tam(x) > tam(a) ? x : a);
+      const cm = new THREE.Box3().setFromObject(mayor).getCenter(V(0, 0, 0));
+      for (const x of lista) if (new THREE.Box3().setFromObject(x).getCenter(V(0, 0, 0)).distanceTo(cm) < 0.35) b.expandByObject(x);
+    } else for (const x of lista) b.expandByObject(x);
     root.rotation.y = r0; root.updateMatrixWorld(true);
     if (b.isEmpty()) return;
     mira = b.getCenter(V(0, 0, 0)).sub(root.position); radio = Math.max(0.12, b.getSize(V(0, 0, 0)).length() / 2);
@@ -179,11 +186,12 @@ export function crearMoto(canvas, { onPick, url = 'pulsar.glb?v=2', alListo, pie
     if (!visible) return;
     const dt = Math.min(clock.getDelta(), 0.05);
     if (pieza) {
-      if (!reduce) root.rotation.y += dt * 0.35;
+      if (!reduce) { if (solo) root.rotation.y += dt * 0.35; else { vaiven += dt; root.rotation.y = 0.15 + Math.sin(vaiven * 0.6) * 0.4; } }
       const c = mira ? mira.clone().applyAxisAngle(V(0, 1, 0), root.rotation.y).add(root.position) : V(0, 0, 0);
       const hf = Math.min(camera.fov, camera.fov * camera.aspect) * Math.PI / 360;
-      const d = (solo ? radio : 0.95) / Math.sin(hf) * 1.05;
-      const objetivo = solo ? c : V(0, 0, 0);
+      const conPieza = mira && foco;
+      const d = (solo ? radio : conPieza ? Math.max(0.45, Math.min(radio * 2.6, 0.35 + radio * 1.2)) : 0.95) / Math.sin(hf) * 1.05;
+      const objetivo = solo ? c : conPieza ? c.clone().lerp(V(0, 0, 0), 0.2) : V(0, 0, 0);
       OBJ.lerp(objetivo, Math.min(1, dt * 5));
       dist += (d - dist) * Math.min(1, dt * 5);
       if (controls) { controls.autoRotate = false; const off = camera.position.clone().sub(controls.target).setLength(dist); controls.target.copy(OBJ); camera.position.copy(OBJ).add(off); controls.update(); }
@@ -227,9 +235,11 @@ export function crearMoto(canvas, { onPick, url = 'pulsar.glb?v=2', alListo, pie
     mostrarPieza(cat, soloPieza = true, lado = null) {
       if (!listo) { pendiente = [cat, soloPieza, lado]; return; }
       solo = soloPieza && !!cat; setFoco(cat);
-      const z = lado && mallas.some(x => x.userData.zona === cat + lado) ? cat + lado : null;
+      const z = ladoZ = lado && mallas.some(x => x.userData.zona === cat + lado) ? cat + lado : null;
       for (const x of mallas) x.visible = !solo || (x.userData.cat === cat && (!z || x.userData.zona === z));
-      root.rotation.y = solo ? -0.5 : 0;
+      if (!solo && cat) for (const x of mallas) if (x.userData.cat === cat && (!z || x.userData.zona === z)) x.material = Object.assign(x.userData.base.clone(), { emissive: new THREE.Color(0x35c614), emissiveIntensity: 0.45 });
+      if (!solo && z) for (const x of mallas) if (x.userData.cat === cat && x.userData.zona !== z) x.material = x.userData.fantasma || (x.userData.fantasma = Object.assign(x.userData.base.clone(), { transparent: true, opacity: 0.16, depthWrite: false }));
+      root.rotation.y = solo ? -0.5 : 0.15;
       cajaCat();
     },
     setExplode(v) { explodeMeta = Math.max(0, Math.min(1, v)); },
