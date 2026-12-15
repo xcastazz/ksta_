@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;1,800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=11">
+<link rel="stylesheet" href="admin.css?v=12">
 </head>
 <body>
 <aside class="cinta">Vista previa del panel. Los datos son de ejemplo y se guardan solo en este navegador. <a href="../">Volver a la página</a></aside>
@@ -27,12 +27,15 @@
     <button type="button" data-v="clientes"><svg><use href="#i-users"/></svg>Clientes</button>
     <button type="button" data-v="ajustes"><svg><use href="#i-gear"/></svg>Ajustes</button>
   </nav>
-  <main class="vista" id="vista" tabindex="-1"></main>
+  <div class="der">
+    <div class="buscador"><label><svg aria-hidden="true"><use href="#i-magnifying-glass"/></svg><span class="sr">Buscar en todo el panel</span><input id="bt" type="search" placeholder="Buscar producto, venta o cliente" autocomplete="off"></label><kbd>/</kbd><div class="bt-res" id="btRes" hidden></div></div>
+    <main class="vista" id="vista" tabindex="-1"></main>
+  </div>
 </div>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTit"><div class="modal-caja" id="modalCaja"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="../iconos.js"></script>
-<script src="../data.js?v=11"></script>
-<script src="admin.js?v=11"></script>
+<script src="../data.js?v=12"></script>
+<script src="admin.js?v=12"></script>
 </body>
 </html>

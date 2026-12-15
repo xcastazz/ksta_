@@ -11,6 +11,9 @@
   const fCorta = iso => new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
   const fLarga = iso => new Date(iso).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   const costoV = v => v.items.reduce((a, i) => a + i.cant * i.costo, 0);
+  const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const coincide = (txt, q) => { const n = norm(txt); return norm(q).split(/\s+/).filter(Boolean).every(w => n.includes(w)); };
+  const textoP = p => p.nombre + ' ' + p.ref + ' ' + D.CATS[p.cat].n + ' ' + p.motos.join(' ');
   const prod = id => db.productos.find(p => p.id === id);
   const toast = t => { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.k); toast.k = setTimeout(() => e.hidden = true, 2600); };
 
@@ -74,7 +77,13 @@
       const top = {}; mes.forEach(v => v.items.forEach(i => { top[i.nombre] = (top[i.nombre] || 0) + i.cant; }));
       const topL = Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 5);
       return `<div class="cab"><div><h1>Resumen</h1><p>${new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>
-        <div class="acc"><button class="btn btn-v" data-ir="caja">${ico('plus')}Nueva venta</button></div></div>
+        </div>
+      <div class="atajos">
+        <button class="atajo verde" data-ir="caja">${ico('shopping-bag')}<b>Vender</b><span>Registrar una venta</span></button>
+        <button class="atajo" data-accion="gasto">${ico('currency-circle-dollar')}<b>Anotar un gasto</b><span>Arriendo, servicios, nómina</span></button>
+        <button class="atajo" data-accion="entrada">${ico('truck')}<b>Llegó mercancía</b><span>Sumar al inventario</span></button>
+        <button class="atajo" data-accion="producto">${ico('plus')}<b>Nuevo producto</b><span>Sale en la página</span></button>
+      </div>
       <div class="kpis">
         <div class="kpi"><span>Ventas de hoy</span><b>${$p(suma(hoy, v => v.total))}</b><small>${hoy.length} ventas</small></div>
         <div class="kpi"><span>Ventas del mes</span><b>${$p(vm)}</b><small class="${comp >= 0 ? 'sube' : 'baja'}">${comp >= 0 ? '+' : ''}${comp.toFixed(0)}% por día frente al mes pasado</small></div>
@@ -100,11 +109,14 @@
     caja() {
       return `<div class="cab"><div><h1>Vender</h1><p>Toca los productos para agregarlos a la venta.</p></div></div>
       <div class="caja">
-        <div><div class="filtro"><input id="cq" type="search" placeholder="Buscar producto o referencia" aria-label="Buscar producto"></div><div class="prods-caja" id="cprods"></div></div>
+        <div><div class="filtro"><input id="cq" type="search" placeholder="Escribe y presiona Enter para agregar (ej: pastillas yamaha)" aria-label="Buscar producto"></div><div class="prods-caja" id="cprods"></div></div>
         <section class="panel ticket"><h2>Venta actual</h2><ul id="tItems"></ul><p class="vacio" id="tVacio">Agrega productos.</p>
           <label class="campo">Cliente<input id="tCli" placeholder="Cliente de mostrador" list="lCli"></label>
           <datalist id="lCli">${[...new Set(db.ventas.map(v => v.cliente))].map(c => `<option value="${esc(c)}">`).join('')}</datalist>
           <div class="tot"><span>Total</span><b id="tTot">$0</b></div>
+          <label class="campo">Con cuánto paga (opcional)<input id="tRec" type="number" inputmode="numeric" min="0" placeholder="Ej: 50000"></label>
+          <div class="rapidos" id="tRap"><button type="button" class="btn btn-chico" data-r="exacto">Exacto</button>${[20000, 50000, 100000].map(v => `<button type="button" class="btn btn-chico" data-r="${v}">${$p(v)}</button>`).join('')}</div>
+          <p class="vue" id="tVue" aria-live="polite"></p>
           <fieldset style="border:0"><legend class="campo" style="margin-bottom:6px">Forma de pago</legend><div class="pagos">${['Efectivo', 'Nequi', 'Daviplata', 'Tarjeta'].map((p, i) => `<label><input type="radio" name="pago" value="${p}"${i ? '' : ' checked'}>${p}</label>`).join('')}</div></fieldset>
           <button class="btn btn-v" style="width:100%" id="cobrar">${ico('check')}Cobrar y registrar</button>
         </section>
@@ -125,8 +137,9 @@
     productos() {
       return `<div class="cab"><div><h1>Productos</h1><p>${db.productos.length} productos. Lo que marques como visible sale en el catálogo.</p></div>
         <div class="acc"><button class="btn" id="expP">${ico('download-simple')}Exportar</button><button class="btn btn-p" id="nuevoP">${ico('plus')}Nuevo producto</button></div></div>
-      <section class="panel"><div class="filtro"><input id="pq" type="search" placeholder="Buscar" aria-label="Buscar producto">
-        <select id="pc" aria-label="Categoría"><option value="">Todas las categorías</option>${Object.entries(D.CATS).map(([k, c]) => `<option value="${k}">${c.n}</option>`).join('')}</select></div>
+      <section class="panel"><div class="filtro"><input id="pq" type="search" placeholder="Buscar por nombre, referencia, categoría o moto" aria-label="Buscar producto">
+        <select id="pc" aria-label="Categoría"><option value="">Todas las categorías</option>${Object.entries(D.CATS).map(([k, c]) => `<option value="${k}">${c.n}</option>`).join('')}</select>
+        <select id="ps" aria-label="Mostrar"><option value="">Todos</option><option value="bajo">Solo los que se acaban</option><option value="oculto">Solo ocultos</option></select></div>
         <div class="envolver"><table class="tabla"><thead><tr><th>Producto</th><th>Categoría</th><th class="num">Precio</th><th class="num">Costo</th><th class="num">Margen</th><th class="num">Stock</th><th>Catálogo</th><th></th></tr></thead><tbody id="ptb"></tbody></table></div></section>`;
     },
 
@@ -235,22 +248,28 @@
   const MONTAR = {
     caja() {
       const pintarP = () => {
-        const t = ($('#cq').value || '').toLowerCase();
-        $('#cprods').innerHTML = db.productos.filter(p => !t || (p.nombre + p.ref).toLowerCase().includes(t)).map(p =>
+        const t = $('#cq').value;
+        $('#cprods').innerHTML = db.productos.filter(p => coincide(textoP(p), t)).map(p =>
           `<button type="button" data-add="${p.id}"${p.stock <= 0 ? ' disabled' : ''}><b>${esc(p.nombre)}</b><span>${$p(p.precio)} · ${p.stock} en bodega</span></button>`).join('');
       };
       const pintarT = () => {
         $('#tVacio').hidden = !!ticket.length;
         $('#tItems').innerHTML = ticket.map((i, k) => `<li><span>${esc(i.nombre)}</span><span>${i.cant} × ${$p(i.precio)}</span><button class="btn btn-chico ico" data-q="${k}" aria-label="Quitar ${esc(i.nombre)}">${ico(i.cant > 1 ? 'minus' : 'trash')}</button></li>`).join('');
         $('#tTot').textContent = $p(suma(ticket, i => i.cant * i.precio));
+        vueltas();
       };
+      const vueltas = () => { const r = +$('#tRec').value || 0, t = suma(ticket, i => i.cant * i.precio); $('#tVue').textContent = r ? (r >= t ? 'Vueltas: ' + $p(r - t) : 'Faltan ' + $p(t - r)) : ''; };
+      $('#tRec').oninput = vueltas;
+      $('#tRap').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { $('#tRec').value = b.dataset.r === 'exacto' ? suma(ticket, i => i.cant * i.precio) : b.dataset.r; vueltas(); } };
+      $('#cq').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const b = $('#cprods [data-add]:not(:disabled)'); if (b) { b.click(); $('#cq').value = ''; pintarP(); } } };
       $('#cq').oninput = pintarP;
+      setTimeout(() => $('#cq').focus(), 0);
       $('#cprods').onclick = e => {
         const b = e.target.closest('[data-add]'); if (!b) return;
         const p = prod(b.dataset.add), y = ticket.find(i => i.id === p.id);
         if (y) { if (y.cant < p.stock) y.cant++; else return toast('No hay más unidades en bodega'); }
         else ticket.push({ id: p.id, nombre: p.nombre, cant: 1, precio: p.precio, costo: p.costo });
-        pintarT();
+        pintarT(); toast('+1 ' + p.nombre);
       };
       $('#tItems').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; const i = ticket[b.dataset.q]; if (--i.cant < 1) ticket.splice(b.dataset.q, 1); pintarT(); };
       $('#cobrar').onclick = () => {
@@ -274,17 +293,18 @@
     },
     productos() {
       const pintar = () => {
-        const t = $('#pq').value.toLowerCase(), c = $('#pc').value;
-        $('#ptb').innerHTML = db.productos.filter(p => (!c || p.cat === c) && (!t || (p.nombre + p.ref).toLowerCase().includes(t))).map(p => `<tr>
+        const t = $('#pq').value, c = $('#pc').value, so = $('#ps').value;
+        $('#ptb').innerHTML = db.productos.filter(p => (!c || p.cat === c) && (!so || (so === 'bajo' ? p.stock <= p.min : !p.visible)) && coincide(textoP(p), t)).map(p => `<tr>
           <td><div class="celda-p"><span class="mini">${p.foto ? `<img src="${p.foto}" alt="">` : ico(D.CATS[p.cat].i)}</span><span>${esc(p.nombre)}<br><small style="color:#6e6e73">Ref. ${esc(p.ref)}</small></span></div></td>
           <td>${D.CATS[p.cat].n}</td><td class="num">${$p(p.precio)}</td><td class="num">${$p(p.costo)}</td><td class="num">${p.precio ? Math.round((1 - p.costo / p.precio) * 100) : 0}%</td>
-          <td class="num"><span class="etq ${p.stock <= 0 ? 'ro' : p.stock <= p.min ? 'am' : ''}">${p.stock}</span></td>
+          <td class="num"><span class="paso"><button class="btn btn-chico ico" data-st="-1" data-id="${p.id}" aria-label="Restar uno a ${esc(p.nombre)}">${ico('minus')}</button><span class="etq ${p.stock <= 0 ? 'ro' : p.stock <= p.min ? 'am' : ''}">${p.stock}</span><button class="btn btn-chico ico" data-st="1" data-id="${p.id}" aria-label="Sumar uno a ${esc(p.nombre)}">${ico('plus')}</button></span></td>
           <td>${p.visible ? '<span class="etq">Visible</span>' : '<span class="etq gr">Oculto</span>'}</td>
           <td class="num" style="white-space:nowrap"><button class="btn btn-chico ico" data-edit="${p.id}" aria-label="Editar ${esc(p.nombre)}">${ico('pencil-simple')}</button> <button class="btn btn-chico ico btn-r" data-del="${p.id}" aria-label="Borrar ${esc(p.nombre)}">${ico('trash')}</button></td></tr>`).join('');
       };
-      $('#pq').oninput = pintar; $('#pc').onchange = pintar;
+      $('#pq').oninput = pintar; $('#pc').onchange = pintar; $('#ps').onchange = pintar;
       $('#nuevoP').onclick = () => editarP(null);
       $('#ptb').onclick = e => {
+        const st = e.target.closest('[data-st]'); if (st) { const p = prod(st.dataset.id); p.stock = Math.max(0, p.stock + +st.dataset.st); guardar(); pintar(); return; }
         const ed = e.target.closest('[data-edit]'), dl = e.target.closest('[data-del]');
         if (ed) editarP(ed.dataset.edit);
         if (dl && confirm('¿Borrar este producto? Las ventas pasadas no se tocan.')) { db.productos = db.productos.filter(p => p.id !== dl.dataset.del); guardar(); pintar(); toast('Producto borrado'); }
@@ -308,16 +328,20 @@
     gastos() {
       $('#gPer').onchange = e => { VISTAS.gastos.per = e.target.value; ir('gastos'); };
       V.querySelectorAll('[data-borrarg]').forEach(b => b.onclick = () => { if (confirm('¿Borrar este gasto?')) { db.gastos = db.gastos.filter(g => g.id !== b.dataset.borrarg); guardar(); ir('gastos'); } });
-      $('#nuevoG').onclick = () => modal(`<h2 id="mTit">Registrar gasto</h2><form class="form" id="fG">
+      $('#nuevoG').onclick = () => nuevoGasto();
+    },
+    _g() {
+      return modal(`<h2 id="mTit">Registrar gasto</h2><form class="form" id="fG">
+        <div class="rapidos todo">${[['Arriendo del local', 'Arriendo'], ['Energía', 'Servicios'], ['Agua', 'Servicios'], ['Internet y celular', 'Servicios'], ['Nómina', 'Nómina'], ['Transporte', 'Transporte']].map(([c, t]) => `<button type="button" class="btn btn-chico" data-gc="${c}" data-gt="${t}">${c}</button>`).join('')}</div>
         <label class="campo todo">Concepto<input name="c" required placeholder="Ej: Recibo de energía"></label>
         <label class="campo">Tipo<select name="t">${['Arriendo', 'Servicios', 'Nómina', 'Publicidad', 'Transporte', 'Impuestos', 'Mantenimiento', 'Otros'].map(x => `<option>${x}</option>`).join('')}</select></label>
         <label class="campo">Valor<input name="v" type="number" min="1" required inputmode="numeric"></label>
         <label class="campo">Fecha<input name="f" type="date" required value="${new Date().toISOString().slice(0, 10)}"></label>
-        <div class="modal-pie todo"><button type="button" class="btn" data-cerrar>Cancelar</button><button class="btn btn-p">Guardar gasto</button></div></form>`, c => c.querySelector('form').onsubmit = e => {
+        <div class="modal-pie todo"><button type="button" class="btn" data-cerrar>Cancelar</button><button class="btn btn-p">Guardar gasto</button></div></form>`, c => { const f0 = c.querySelector('form'); c.querySelector('.rapidos').onclick = e => { const b = e.target.closest('[data-gc]'); if (b) { f0.c.value = b.dataset.gc; f0.t.value = b.dataset.gt; f0.v.focus(); } }; f0.onsubmit = e => {
         e.preventDefault(); const f = e.target;
         db.gastos.push({ id: 'G' + Date.now(), fecha: new Date(f.f.value + 'T12:00').toISOString(), concepto: f.c.value.trim(), cat: f.t.value, valor: +f.v.value });
-        guardar(); cerrarModal(); ir('gastos'); toast('Gasto guardado');
-      });
+        guardar(); cerrarModal(); ir(actual); toast('Gasto guardado');
+      }; });
     },
     contabilidad() {
       $('#cPer').onchange = e => { VISTAS.contabilidad.per = e.target.value; ir('contabilidad'); };
@@ -336,6 +360,8 @@
       $('#reinicio').onclick = () => { if (confirm('¿Borrar todo y volver a los datos de ejemplo?')) { db = D.reiniciar(); db.compras = []; ir('resumen'); toast('Listo'); } };
     }
   };
+
+  function nuevoGasto() { MONTAR._g(); }
 
   function verVenta(id) {
     const v = db.ventas.find(x => x.id === id);
@@ -404,6 +430,31 @@
   function bajar(nombre, texto, tipo) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: tipo })); a.download = nombre; a.click(); }
   function csv(nombre, filas) { bajar(nombre, '﻿' + filas.map(f => f.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\n'), 'text/csv'); }
 
+  /* ---------------- buscador general ---------------- */
+  const bt = $('#bt'), btr = $('#btRes');
+  function buscarTodo() {
+    const q = bt.value.trim();
+    if (q.length < 2) { btr.hidden = true; return; }
+    const ps = db.productos.filter(p => coincide(textoP(p), q)).slice(0, 6);
+    const vs = db.ventas.filter(v => coincide(v.id + ' ' + v.cliente + ' ' + v.items.map(i => i.nombre).join(' '), q)).slice(-4).reverse();
+    const cs = [...new Set(db.ventas.map(v => v.cliente))].filter(c => !/mostrador/i.test(c) && coincide(c, q)).slice(0, 3);
+    let h = '';
+    if (ps.length) h += '<p class="gr-t">Productos</p>' + ps.map(p => `<button type="button" data-bp="${p.id}"><span>${esc(p.nombre)}</span><small>${$p(p.precio)} · ${p.stock} en bodega</small></button>`).join('');
+    if (vs.length) h += '<p class="gr-t">Ventas</p>' + vs.map(v => `<button type="button" data-bv="${v.id}"><span>${v.id} · ${esc(v.cliente)}</span><small>${fCorta(v.fecha)} · ${$p(v.total)}</small></button>`).join('');
+    if (cs.length) h += '<p class="gr-t">Clientes</p>' + cs.map(c => `<button type="button" data-bc><span>${esc(c)}</span><small>Ver clientes</small></button>`).join('');
+    btr.innerHTML = h || '<p class="gr-n">No encontramos nada con esa palabra.</p>';
+    btr.hidden = false;
+  }
+  bt.oninput = buscarTodo;
+  bt.onkeydown = e => { if (e.key === 'Enter') { const b = btr.querySelector('button'); b && b.click(); } if (e.key === 'Escape') { bt.value = ''; btr.hidden = true; } };
+  btr.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    btr.hidden = true; bt.value = '';
+    if (b.dataset.bp) editarP(b.dataset.bp); else if (b.dataset.bv) verVenta(b.dataset.bv); else ir('clientes');
+  };
+  document.addEventListener('click', e => { if (!e.target.closest('.buscador')) btr.hidden = true; });
+  addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); bt.focus(); } });
+
   /* ---------------- navegación ---------------- */
   let actual = 'resumen';
   function ir(v) {
@@ -414,7 +465,7 @@
     history.replaceState(null, '', '#' + v);
   }
   document.querySelector('.lado').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { ir(b.dataset.v); V.focus({ preventScroll: true }); scrollTo(0, 0); } });
-  V.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) ir(b.dataset.ir); });
+  V.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) ir(b.dataset.ir); const a = e.target.closest('[data-accion]'); if (a) ({ gasto: nuevoGasto, entrada, producto: () => editarP(null) })[a.dataset.accion](); });
   addEventListener('storage', () => { db = D.cargar(); db.compras = db.compras || []; burbujas(); });
   burbujas();
   ir(VISTAS[location.hash.slice(1)] ? location.hash.slice(1) : 'resumen');
