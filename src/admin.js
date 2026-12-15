@@ -258,6 +258,7 @@ const ago = (d) => {
 };
 const todayISO = () => new Date().toISOString().slice(0, 10);
 const quoteOf = (l) => l.quote_total || 0;
+const abonado = (l) => (Array.isArray(l.details?.abonos) ? l.details.abonos : []).reduce((s, a) => s + (Number(a.valor) || 0), 0);
 const monthlyOf = (l) => l.quote?.monthly || 0;
 const visible = () => leads.filter((l) => (filter === 'todos' || l.status === filter) &&
   (!query || [l.name, l.business, l.phone, l.email, l.service].join(' ').toLowerCase().includes(query)));
@@ -505,7 +506,7 @@ function renderList(flashId) {
       </span>
       <span class="lc-plan">${parts.map((p) => `<span>${esc(p)}</span>`).join('')}</span>
       <span class="lc-foot">
-        <span class="lc-total">${l.quote_total ? `<small>Total</small><b>${cop(l.quote_total)}</b>` : '<small>Total</small><b class="muted">—</b>'}</span>
+        <span class="lc-total">${l.quote_total ? `<small>Total</small><b>${cop(l.quote_total)}</b>${abonado(l) ? `<small class="ab-mini">Abonado ${cop(abonado(l))}</small>` : ''}` : '<small>Total</small><b class="muted">—</b>'}</span>
         <span class="lc-meta">${l.priority === 'alta' ? prio('alta') : ''}${hasMeet ? `<span class="fu teams-tag">${icons.teams}Meet</span>` : ''}${followTag(l)}<small>${ago(l.created_at)}</small></span>
       </span>
     </button>`;
@@ -788,6 +789,8 @@ function renderDetail() {
     <div class="a-d-col">
     <h3>Cotización</h3>
     <div class="a-quote" id="aQuote"></div>
+    <h3>Abonos</h3>
+    <section class="a-abonos" id="aAbonos"></section>
     <h3>Notas internas</h3>
     <textarea id="notes" rows="4" placeholder="Ej: le envié la cotización el martes, quiere demo…">${esc(l.notes || '')}</textarea>
     <div class="a-d-foot"><button class="btn btn-sm" id="saveNotes">Guardar notas</button><button class="btn btn-sm btn-ghost danger" id="del">${icons.trash} Eliminar</button></div>
@@ -828,6 +831,7 @@ function renderDetail() {
     toast('Resumen copiado');
   });
   bindQuote(l);
+  bindAbonos(l);
   const prompt = buildDevPrompt(l);
   box.querySelector('#apText').textContent = prompt;
   box.querySelector('#apCopy').addEventListener('click', async () => {
@@ -852,7 +856,46 @@ function renderDetail() {
   loadEvents(l.id);
 }
 
-const EVENT_ICONS = { estado: 'layers', nota: 'file', cotizacion: 'target', envio: 'send', pdf: 'file', prioridad: 'bolt', seguimiento: 'calendar', contacto: 'chat' };
+function bindAbonos(l) {
+  const el = document.getElementById('aAbonos');
+  if (!el) return;
+  const lista = Array.isArray(l.details?.abonos) ? l.details.abonos : [];
+  const pagado = lista.reduce((s, a) => s + (Number(a.valor) || 0), 0);
+  const total = l.quote_total || 0, falta = Math.max(0, total - pagado);
+  const hoy = todayISO();
+  el.innerHTML = `
+    <div class="ab-res">
+      <div><span>Total</span><b>${total ? cop(total) : '—'}</b></div>
+      <div><span>Abonado</span><b class="ok">${cop(pagado)}</b></div>
+      <div><span>Falta</span><b>${total ? cop(falta) : '—'}</b></div>
+    </div>
+    ${total ? `<div class="ab-barra"><i style="width:${Math.min(100, Math.round(pagado / total * 100))}%"></i></div>` : ''}
+    ${lista.length ? `<ul class="ab-lista">${lista.map((a, i) => `<li><span>${new Date(a.fecha + 'T12:00').toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' })}${a.nota ? ' · ' + esc(a.nota) : ''}</span><b>${cop(a.valor)}</b><button class="ab-x" data-i="${i}" aria-label="Borrar abono">${icons.trash}</button></li>`).join('')}</ul>` : '<p class="muted small">Todavía no hay abonos.</p>'}
+    <form class="ab-form" id="abForm">
+      <input type="number" min="1" step="1000" id="abValor" placeholder="Valor (COP)" required />
+      <input type="date" id="abFecha" value="${hoy}" required />
+      <input type="text" id="abNota" placeholder="Nota (ej. Nequi, efectivo)" maxlength="80" />
+      <button class="btn btn-sm" type="submit">Agregar abono</button>
+    </form>`;
+  const guardar = async (nueva, ev) => {
+    const details = { ...(l.details || {}), abonos: nueva };
+    if (await update(l.id, { details }, ev)) { l.details = details; bindAbonos(l); renderList(); return true; }
+  };
+  el.querySelector('#abForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const valor = Math.round(Number(el.querySelector('#abValor').value));
+    if (!(valor > 0)) return toast('Escribe un valor mayor a cero');
+    const fecha = el.querySelector('#abFecha').value || hoy, nota = el.querySelector('#abNota').value.trim();
+    if (await guardar([...lista, { valor, fecha, nota }], ['pago', `Abono de ${cop(valor)}${nota ? ' (' + nota + ')' : ''}`])) toast('Abono guardado');
+  });
+  el.querySelectorAll('.ab-x').forEach((b) => b.addEventListener('click', async () => {
+    const a = lista[+b.dataset.i];
+    if (!confirm(`¿Borrar el abono de ${cop(a.valor)}?`)) return;
+    if (await guardar(lista.filter((_, i) => i !== +b.dataset.i), ['pago', `Borró un abono de ${cop(a.valor)}`])) toast('Abono borrado');
+  }));
+}
+
+const EVENT_ICONS = { pago: 'target', estado: 'layers', nota: 'file', cotizacion: 'target', envio: 'send', pdf: 'file', prioridad: 'bolt', seguimiento: 'calendar', contacto: 'chat' };
 async function loadEvents(id) {
   const { data } = await supabase.from('lead_events').select('*').eq('lead_id', id).order('created_at', { ascending: false }).limit(50);
   const box = document.getElementById('events');
