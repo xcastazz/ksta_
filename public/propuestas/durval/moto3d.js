@@ -10,9 +10,11 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 const POR_NOMBRE = [
+  [/seat|side_gaurd|main_body|fueltank|numberplate/, 'carroceria'],
   [/tyre|tire/, 'llantas'],
+  [/caliperwires|cable|hose/, 'electrico'],
   [/chain|sprocket|piñon/, 'arrastre'],
-  [/disk|disc|caliper|brake/, 'frenos'],
+  [/disk|disc|caliper|break|brake|d_cylinder|d_polysurface/, 'frenos'],
   [/suspension|spring|fork|shock|b_s_[lr]/, 'suspension'],
   [/headlight|indicator|tail|lamp|bulb|reflector|light|glass/, 'luces'],
   [/engine|cylinder|exhaust|clutch|crank|muffler|radiator/, 'motor'],
@@ -25,7 +27,7 @@ const SALIDA = {
   luces: V(0.4, 0.3, 0.15), electrico: V(0.1, 0.45, -0.35), carroceria: V(0, 0.38, 0)
 };
 
-export function crearMoto(canvas, { onPick, url = 'pulsar.glb?v=1', alListo } = {}) {
+export function crearMoto(canvas, { onPick, url = 'pulsar.glb?v=2', alListo, pieza = false } = {}) {
   const verZonas = location.search.includes('zonas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -84,11 +86,12 @@ export function crearMoto(canvas, { onPick, url = 'pulsar.glb?v=1', alListo } = 
       const c = new THREE.Box3().setFromObject(o).getCenter(V(0, 0, 0)).sub(V(ctr.x, caja.min.y, ctr.z)).applyEuler(ajuste.rotation).multiplyScalar(esc);
       const u = c.x / 2 + 0.5, v = c.y / alto;
       const txt = (nombreDe(o) + ' ' + (o.material.name || '')).toLowerCase();
-      let cat = (POR_NOMBRE.find(([re]) => re.test(txt)) || [])[1] || porZona(u, v, alto);
+      const tamP = new THREE.Box3().setFromObject(o).getSize(V(0, 0, 0)).length() * esc;
+      let cat = (POR_NOMBRE.find(([re]) => re.test(txt)) || [])[1] || (tamP > 0.55 ? 'carroceria' : porZona(u, v, alto));
       const zona = /llantas|frenos/.test(cat) ? cat + (u < 0.5 ? 'T' : 'D') : cat;
       if (verZonas) m.material = new THREE.MeshStandardMaterial({ color: COL[cat] });
       m.castShadow = true;
-      m.userData.cat = cat; m.userData.base = m.material;
+      m.userData.cat = cat; m.userData.zona = zona; m.userData.base = m.material;
       mallas.push(m);
       if (!grupos[zona]) { const g = new THREE.Group(); const a = ajuste.clone(); g.add(a); grupos[zona] = { g, a }; }
       grupos[zona].a.add(m);
@@ -101,6 +104,7 @@ export function crearMoto(canvas, { onPick, url = 'pulsar.glb?v=1', alListo } = 
     root.position.y = -alto / 2 - 0.05;
     if (verZonas) console.table(lista.slice(0, 400).map(o => ({ n: nombreDe(o), mat: o.material.name })));
     listo = true;
+    if (pendiente) api.mostrarPieza(...pendiente);
     alListo && alListo();
   }, undefined, e => console.warn('No se pudo cargar la moto', e));
 
@@ -114,7 +118,7 @@ export function crearMoto(canvas, { onPick, url = 'pulsar.glb?v=1', alListo } = 
 
   // ---------- interacción ----------
   let dist = 5; const DIR = V(1.7, 0.75, 3).normalize(); const OBJ = V(0, 0.12, 0);
-  let explode = 0, explodeMeta = 0, foco = null, giro = 0;
+  let explode = 0, explodeMeta = 0, foco = null, giro = 0, zoomP = 1;
   function setFoco(cat) {
     foco = cat;
     for (const m of mallas) {
@@ -149,7 +153,7 @@ export function crearMoto(canvas, { onPick, url = 'pulsar.glb?v=1', alListo } = 
     camera.aspect = w / h;
     const hf = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
     const ancho = w / h < 0.8 ? 2.35 : 4.6;
-    dist = Math.max(4.4, ancho / 2 / Math.tan(hf / 2));
+    if (!pieza) dist = Math.max(4.4, ancho / 2 / Math.tan(hf / 2));
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(medir).observe(canvas);
@@ -161,26 +165,76 @@ export function crearMoto(canvas, { onPick, url = 'pulsar.glb?v=1', alListo } = 
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clock = new THREE.Clock();
+  // modo pieza: muestra solo una categoría, centrada y girando (vista de producto)
+  let pendiente = null, solo = true, mira = null, radio = 1;
+  const cajaCat = () => {
+    root.updateMatrixWorld(true);
+    const b = new THREE.Box3(); const r0 = root.rotation.y; root.rotation.y = 0; root.updateMatrixWorld(true);
+    for (const x of mallas) if (x.visible && x.userData.cat === foco) b.expandByObject(x);
+    root.rotation.y = r0; root.updateMatrixWorld(true);
+    if (b.isEmpty()) return;
+    mira = b.getCenter(V(0, 0, 0)).sub(root.position); radio = Math.max(0.12, b.getSize(V(0, 0, 0)).length() / 2);
+  };
   renderer.setAnimationLoop(() => {
     if (!visible) return;
     const dt = Math.min(clock.getDelta(), 0.05);
+    if (pieza) {
+      if (!reduce) root.rotation.y += dt * 0.35;
+      const c = mira ? mira.clone().applyAxisAngle(V(0, 1, 0), root.rotation.y).add(root.position) : V(0, 0, 0);
+      const hf = Math.min(camera.fov, camera.fov * camera.aspect) * Math.PI / 360;
+      const d = (solo ? radio : 0.95) / Math.sin(hf) * 1.05;
+      const objetivo = solo ? c : V(0, 0, 0);
+      OBJ.lerp(objetivo, Math.min(1, dt * 5));
+      dist += (d - dist) * Math.min(1, dt * 5);
+      if (controls) { controls.autoRotate = false; const off = camera.position.clone().sub(controls.target).setLength(dist); controls.target.copy(OBJ); camera.position.copy(OBJ).add(off); controls.update(); }
+      else { camera.position.copy(OBJ).addScaledVector(DIR, dist); camera.lookAt(OBJ); }
+      piso.visible = !solo; piso.position.y = root.position.y;
+      renderer.render(scene, camera);
+      return;
+    }
     explode += (explodeMeta - explode) * Math.min(1, dt * 5);
     const e = explode * explode * (3 - 2 * explode);
     for (const p of partes) p.g.position.copy(p.off).multiplyScalar(e);
     if (!controls) root.rotation.y += (giro - root.rotation.y) * Math.min(1, dt * 4);
     else if (!reduce && !foco && e < 0.02) root.rotation.y += dt * 0.1;
     const altoV = canvas.clientWidth / canvas.clientHeight < 0.8;
-    OBJ.set(altoV ? 0 : -0.5 * e, 0.12 - e * (altoV ? 0.25 : 0.05), 0);
     root.scale.setScalar(1 - e * (altoV ? 0.22 : 0.2));
     piso.position.y = root.position.y * root.scale.y;
-    if (controls) { const off = camera.position.clone().sub(controls.target).setLength(dist); controls.target.copy(OBJ); camera.position.copy(OBJ).add(off); controls.update(); }
-    else { camera.position.copy(OBJ).addScaledVector(DIR, dist); camera.lookAt(OBJ); }
+    // zoom a la parte elegida: la cámara se acerca a su caja y la deja al lado del texto
+    const meta = V(altoV ? 0 : -0.5 * e, 0.12 - e * (altoV ? 0.25 : 0.05), 0);
+    let zMeta = 1;
+    if (foco && e > 0.3) {
+      root.updateMatrixWorld(true);
+      const bx = new THREE.Box3(); const lado = mallas.some(x => x.userData.zona === foco + 'D') ? foco + 'D' : null;
+      for (const x of mallas) if (x.userData.cat === foco && x.visible && (!lado || x.userData.zona === lado)) bx.expandByObject(x);
+      if (!bx.isEmpty()) {
+        const r = Math.max(0.18, bx.getSize(V(0, 0, 0)).length() / 2);
+        const hf = Math.min(camera.fov, camera.fov * camera.aspect) * Math.PI / 360;
+        zMeta = Math.min(1, (r * (altoV ? 1.5 : 2.1)) / Math.sin(hf) / dist);
+        meta.copy(bx.getCenter(V(0, 0, 0)));
+        const der = V(1, 0, 0).applyQuaternion(camera.quaternion), arr = V(0, 1, 0).applyQuaternion(camera.quaternion);
+        if (altoV) meta.addScaledVector(arr, -r * 0.55); else meta.addScaledVector(der, -r * 0.75);
+      }
+    }
+    OBJ.lerp(meta, Math.min(1, dt * 3.5));
+    zoomP += (zMeta - zoomP) * Math.min(1, dt * 3.5);
+    if (controls) { const off = camera.position.clone().sub(controls.target).setLength(dist * zoomP); controls.target.copy(OBJ); camera.position.copy(OBJ).add(off); controls.update(); }
+    else { camera.position.copy(OBJ).addScaledVector(DIR, dist * zoomP); camera.lookAt(OBJ); }
     renderer.render(scene, camera);
   });
 
-  return {
+  const api = {
+    mostrarPieza(cat, soloPieza = true, lado = null) {
+      if (!listo) { pendiente = [cat, soloPieza, lado]; return; }
+      solo = soloPieza && !!cat; setFoco(cat);
+      const z = lado && mallas.some(x => x.userData.zona === cat + lado) ? cat + lado : null;
+      for (const x of mallas) x.visible = !solo || (x.userData.cat === cat && (!z || x.userData.zona === z));
+      root.rotation.y = solo ? -0.5 : 0;
+      cajaCat();
+    },
     setExplode(v) { explodeMeta = Math.max(0, Math.min(1, v)); },
     setFoco,
     setGiro(v) { giro = v; }
   };
+  return api;
 }

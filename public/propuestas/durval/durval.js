@@ -1,4 +1,4 @@
-import { crearMoto } from './moto3d.js?v=17';
+import { crearMoto } from './moto3d.js?v=22';
 
 const D = window.DURVAL, db = D.cargar(), $ = s => document.querySelector(s);
 const WA = (db.ajustes.wa || '').replace(/\D/g, '');
@@ -120,7 +120,7 @@ function pintar() {
     const est = p.stock <= 0 ? ['agotado', 'Agotado'] : p.stock <= p.min ? ['poco', 'Últimas unidades'] : ['', 'Disponible'];
     const en = carrito.find(i => i.id === p.id);
     return `<li class="prod">
-      <div class="prod-foto">${p.foto ? `<img src="${p.foto}" alt="" loading="lazy">` : ico(D.CATS[p.cat].i)}<span class="estado ${est[0]}">${est[1]}</span></div>
+      <button type="button" class="prod-foto" data-ficha="${p.id}" aria-label="Ver ${esc(p.nombre)} en 3D">${p.foto ? `<img src="${p.foto}" alt="" loading="lazy">` : ico(D.CATS[p.cat].i)}<span class="estado ${est[0]}">${est[1]}</span><span class="ver3d">${ico('cube')}Ver en 3D</span></button>
       <div class="prod-info">
         <h3>${esc(p.nombre)}</h3>
         <p class="compat">${p.motos.includes(D.TODAS) ? 'Sirve para la mayoría de motos' : 'Para ' + p.motos.join(', ')}</p>
@@ -152,6 +152,7 @@ function pintarLista() {
   $('#total').textContent = D.pesos(carrito.reduce((a, i) => a + i.precio * i.cant, 0));
 }
 $('#rejilla').addEventListener('click', e => {
+  const f = e.target.closest('[data-ficha]'); if (f) { abrirFicha(f.dataset.ficha); return; }
   const b = e.target.closest('.agregar'); if (!b) return;
   const p = db.productos.find(x => x.id === b.dataset.id), ya = carrito.find(i => i.id === p.id);
   if (ya) { abrirLista(); return; }
@@ -181,3 +182,32 @@ pintar();
 
 /* ---------- varilla de aceite ---------- */
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $('#nivel').style.height = '78%'; o.disconnect(); } }, { threshold: 0.5 }).observe($('.varilla'));
+
+/* ---------- ficha del producto con su pieza en 3D ---------- */
+let visor = null, fichaP = null;
+const piezaDe = p => /cadena/i.test(p.nombre) ? 'arrastre' : p.cat === 'lubricantes' ? 'motor' : p.cat === 'accesorios' ? null : p.cat;
+const ladoDe = p => /traser/i.test(p.nombre) ? 'T' : /delanter|disco/i.test(p.nombre) ? 'D' : null;
+function abrirFicha(id) {
+  const p = db.productos.find(x => x.id === id); if (!p) return;
+  fichaP = p;
+  const est = p.stock <= 0 ? 'Agotado' : p.stock <= p.min ? 'Últimas unidades' : 'Disponible';
+  $('#fNom').textContent = p.nombre;
+  $('#fCat').textContent = D.CATS[p.cat].n;
+  $('#fCompat').textContent = p.motos.includes(D.TODAS) ? 'Sirve para la mayoría de motos' : 'Para ' + p.motos.join(', ');
+  $('#fRef').textContent = 'Ref. ' + p.ref + ' · ' + est;
+  $('#fPrecio').textContent = D.pesos(p.precio);
+  const cat = piezaDe(p);
+  $('#fPieza').textContent = cat ? 'Así se ubica en la moto: ' + D.CATS[cat].n.toLowerCase() + '. Modelo de referencia, la pieza real puede variar según tu moto.' : 'Accesorio para tu moto. Modelo de referencia.';
+  $('#fEnMoto').hidden = !cat; $('#fEnMoto').setAttribute('aria-pressed', 'false'); $('#fEnMoto').lastChild.textContent = 'Ver dónde va en la moto';
+  pintarAgregarFicha();
+  $('#ficha').hidden = false; document.body.style.overflow = 'hidden';
+  try { if (!visor) visor = crearMoto($('#fLienzo'), { pieza: true }); visor.mostrarPieza(cat, !!cat, ladoDe(p)); } catch (e) { $('#fLienzo').hidden = true; }
+  $('#fCerrar').focus();
+}
+function pintarAgregarFicha() { const en = carrito.find(i => i.id === fichaP.id); $('#fAgregar').innerHTML = ico(en ? 'check' : 'plus') + (en ? 'En tu lista' : 'Agregar a mi lista'); $('#fAgregar').classList.toggle('listo', !!en); }
+function cerrarFicha() { $('#ficha').hidden = true; document.body.style.overflow = ''; }
+$('#fCerrar').onclick = cerrarFicha;
+$('#ficha').addEventListener('click', e => { if (e.target.id === 'ficha') cerrarFicha(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#ficha').hidden) cerrarFicha(); });
+$('#fEnMoto').onclick = () => { const on = $('#fEnMoto').getAttribute('aria-pressed') !== 'true'; $('#fEnMoto').setAttribute('aria-pressed', String(on)); $('#fEnMoto').lastChild.textContent = on ? 'Ver solo la pieza' : 'Ver dónde va en la moto'; visor && visor.mostrarPieza(piezaDe(fichaP), !on, ladoDe(fichaP)); };
+$('#fAgregar').onclick = () => { if (!carrito.find(i => i.id === fichaP.id)) { carrito.push({ id: fichaP.id, nombre: fichaP.nombre, precio: fichaP.precio, cant: 1 }); guardarLista(); pintarAgregarFicha(); } else { cerrarFicha(); abrirLista(); } };
