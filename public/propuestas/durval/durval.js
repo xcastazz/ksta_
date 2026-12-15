@@ -1,4 +1,4 @@
-import { crearMoto } from './moto3d.js?v=15';
+import { crearMoto } from './moto3d.js?v=17';
 
 const D = window.DURVAL, db = D.cargar(), $ = s => document.querySelector(s);
 const WA = (db.ajustes.wa || '').replace(/\D/g, '');

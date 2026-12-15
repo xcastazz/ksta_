@@ -1,41 +1,32 @@
-// Moto 3D por partes: carga un modelo real (moto.glb) y lo separa en zonas
-// (llantas, frenos, motor, arrastre, suspensión, luces, eléctrico, carrocería)
-// para que se pueda "desarmar" al bajar y tocar cada parte.
+// Moto 3D por partes: "Plusar" de raobott en Sketchfab (licencia Sketchfab Standard).
+// El modelo trae cada pieza por separado; cada una se asigna a una categoría por su
+// nombre o su material, y si no lo dice, por su posición. Así se desarma sin cortes.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-let FRENTE = 1;
 
-// Zonas en coordenadas normalizadas de la moto: u = 0 atrás → 1 adelante, v = 0 piso → 1 arriba.
-// Las ruedas se detectan como círculos; lo demás por cajas. El orden importa: gana la primera que coincide.
-export const ZONAS = {
-  ruedaT: { u: 0.17, v: 0.25, r: 0.25 },   // centro y radio (en unidades de alto) de la rueda trasera
-  ruedaD: { u: 0.83, v: 0.25, r: 0.25 },
-  cajas: [
-    ['luces', 0.8, 1.01, 0.66, 0.92],
-    ['luces', -0.01, 0.07, 0.5, 0.64],
-    ['suspension', 0.7, 0.88, 0.32, 0.85],
-    ['suspension', 0.12, 0.3, 0.4, 0.66],
-    ['electrico', 0.3, 0.42, 0.42, 0.58],
-    ['arrastre', 0.18, 0.42, 0.1, 0.36],
-    ['motor', 0.36, 0.66, 0.06, 0.5]
-  ]
-};
-
-// Hacia dónde sale cada parte al desarmar (x adelante, y arriba, z hacia la cámara)
+const POR_NOMBRE = [
+  [/tyre|tire/, 'llantas'],
+  [/chain|sprocket|piñon/, 'arrastre'],
+  [/disk|disc|caliper|brake/, 'frenos'],
+  [/suspension|spring|fork|shock|b_s_[lr]/, 'suspension'],
+  [/headlight|indicator|tail|lamp|bulb|reflector|light|glass/, 'luces'],
+  [/engine|cylinder|exhaust|clutch|crank|muffler|radiator/, 'motor'],
+  [/battery|instrument|cluster|switch|wire|horn|speedo/, 'electrico'],
+  [/wheel|rim|hub/, 'llantas']
+];
 const SALIDA = {
-  llantasT: V(-0.55, 0, 0), llantasD: V(0.55, 0, 0),
-  frenosT: V(-0.4, -0.05, 0.55), frenosD: V(0.4, -0.05, 0.55),
-  motor: V(0.05, -0.28, 0.5), arrastre: V(-0.12, -0.2, -0.5),
-  suspension: V(0.1, 0.25, -0.35), luces: V(0.3, 0.3, 0.1),
-  electrico: V(-0.05, 0.1, -0.6), carroceria: V(0, 0.42, 0)
+  llantasT: V(-0.62, 0, 0), llantasD: V(0.62, 0, 0), frenosT: V(-0.45, 0, 0.6), frenosD: V(0.45, 0, 0.6),
+  motor: V(0, -0.22, 0.7), arrastre: V(-0.2, -0.15, -0.7), suspension: V(0.15, 0.28, -0.5),
+  luces: V(0.4, 0.3, 0.15), electrico: V(0.1, 0.45, -0.35), carroceria: V(0, 0.38, 0)
 };
 
-export function crearMoto(canvas, { onPick, url = 'moto.glb', alListo } = {}) {
-  if (location.search.includes('frente=-1')) FRENTE = -1;
+export function crearMoto(canvas, { onPick, url = 'pulsar.glb?v=1', alListo } = {}) {
+  const verZonas = location.search.includes('zonas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -47,110 +38,89 @@ export function crearMoto(canvas, { onPick, url = 'moto.glb', alListo } = {}) {
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
 
-  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
-  const sol = new THREE.DirectionalLight(0xffffff, 1.4);
+  const camera = new THREE.PerspectiveCamera(28, 1, 0.05, 50);
+  const sol = new THREE.DirectionalLight(0xffffff, 1.5);
   sol.position.set(1.5, 4, 2.5);
   sol.castShadow = true;
-  sol.shadow.mapSize.set(1024, 1024);
+  sol.shadow.mapSize.set(2048, 2048);
   Object.assign(sol.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2 });
   sol.shadow.radius = 8;
   scene.add(sol);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e8ed, 0.6));
-  const piso = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.ShadowMaterial({ opacity: 0.12 }));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e8ed, 0.5));
+  const piso = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.ShadowMaterial({ opacity: 0.13 }));
   piso.rotation.x = -Math.PI / 2;
   piso.receiveShadow = true;
   scene.add(piso);
 
   const root = new THREE.Group();
-  root.position.y = -0.62;
   scene.add(root);
-
   const partes = [], mallas = [];
   let listo = false;
 
-  new GLTFLoader().load(url, gltf => {
+  const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  loader.load(url, gltf => {
     const modelo = gltf.scene;
     modelo.updateMatrixWorld(true);
-    // 1) medir y llevar a tamaño 2 de largo, apoyada en el piso
     const caja = new THREE.Box3().setFromObject(modelo), tam = caja.getSize(V(0, 0, 0));
-    const largoEnX = tam.x >= tam.z;
-    const escala = 2 / Math.max(tam.x, tam.z);
-    const alto = tam.y * escala;
-    // 2) separar triángulos por zona
-    const cubetas = {};
-    const P = [V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)], c = V(0, 0, 0);
-    modelo.traverse(o => {
-      if (!o.isMesh) return;
-      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
-      g.applyMatrix4(o.matrixWorld);
-      const pos = g.attributes.position, uv = g.attributes.uv, nor = g.attributes.normal;
-      for (let t = 0; t < pos.count; t += 3) {
-        for (let k = 0; k < 3; k++) P[k].fromBufferAttribute(pos, t + k);
-        c.copy(P[0]).add(P[1]).add(P[2]).divideScalar(3);
-        let x = largoEnX ? c.x : c.z, z = largoEnX ? c.z : -c.x;
-        const u = (x - (largoEnX ? caja.min.x : caja.min.z)) / (largoEnX ? tam.x : tam.z);
-        const v = (c.y - caja.min.y) / tam.y;
-        const w = (z - (largoEnX ? caja.min.z + tam.z / 2 : -(caja.min.x + tam.x / 2))) / (largoEnX ? tam.x : tam.z);
-        const zona = clasificar(u, v, alto / 2, w);
-        const clave = zona + '|' + (Array.isArray(o.material) ? 0 : o.material.uuid);
-        (cubetas[clave] ||= { zona, mat: o.material, p: [], n: [], uv: [] });
-        const b = cubetas[clave];
-        for (let k = 0; k < 3; k++) {
-          const q = P[k];
-          const qx = largoEnX ? q.x : q.z, qz = largoEnX ? q.z : -q.x;
-          b.p.push((qx - (largoEnX ? caja.min.x + tam.x / 2 : caja.min.z + tam.z / 2)) * escala, (q.y - caja.min.y) * escala, (qz - (largoEnX ? caja.min.z + tam.z / 2 : -(caja.min.x + tam.x / 2))) * escala * (largoEnX ? 1 : 1));
-          if (nor) { const nx = nor.getX(t + k), nz = nor.getZ(t + k); b.n.push(largoEnX ? nx : nz, nor.getY(t + k), largoEnX ? nz : -nx); }
-          if (uv) b.uv.push(uv.getX(t + k), uv.getY(t + k));
-        }
-      }
-    });
+    const largoEnX = tam.x >= tam.z, L = largoEnX ? tam.x : tam.z, esc = 2 / L, alto = tam.y * esc;
+    const ctr = caja.getCenter(V(0, 0, 0));
+    // frente = lado de la farola
+    let frente = 1;
+    modelo.traverse(o => { if (o.isMesh && /headlight/i.test(nombreDe(o))) { const c = new THREE.Box3().setFromObject(o).getCenter(V(0, 0, 0)); frente = ((largoEnX ? c.x - ctr.x : c.z - ctr.z) >= 0) ? 1 : -1; } });
+    // contenedor que lleva la moto a: largo 2 en X, frente hacia +X, apoyada en y=0
+    const ajuste = new THREE.Group();
+    ajuste.scale.setScalar(esc);
+    ajuste.rotation.y = (largoEnX ? 0 : Math.PI / 2) + (frente < 0 ? Math.PI : 0) * (largoEnX ? 1 : -1);
+    const lista = [];
+    modelo.traverse(o => { if (o.isMesh) lista.push(o); });
     const grupos = {};
-    for (const b of Object.values(cubetas)) {
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3));
-      if (b.n.length) geo.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); else geo.computeVertexNormals();
-      if (b.uv.length) geo.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
-      const COL = { llantas: 0x222222, frenos: 0xff0000, motor: 0x0066ff, arrastre: 0xffaa00, suspension: 0x00cc66, luces: 0xffff00, electrico: 0xff00ff, carroceria: 0xdddddd };
-      const m = new THREE.Mesh(geo, location.search.includes('zonas') ? new THREE.MeshStandardMaterial({ color: COL[b.zona.replace(/[TD]$/, '')] }) : b.mat);
+    const COL = { llantas: 0x222222, frenos: 0xff3b30, motor: 0x0a84ff, arrastre: 0xff9f0a, suspension: 0x30d158, luces: 0xffd60a, electrico: 0xbf5af2, carroceria: 0xdddddd };
+    for (const o of lista) {
+      const m = new THREE.Mesh(o.geometry, o.material);
+      o.matrixWorld.decompose(m.position, m.quaternion, m.scale);
+      m.position.sub(V(ctr.x, caja.min.y, ctr.z));
+      // centro de la pieza ya acomodada
+      const c = new THREE.Box3().setFromObject(o).getCenter(V(0, 0, 0)).sub(V(ctr.x, caja.min.y, ctr.z)).applyEuler(ajuste.rotation).multiplyScalar(esc);
+      const u = c.x / 2 + 0.5, v = c.y / alto;
+      const txt = (nombreDe(o) + ' ' + (o.material.name || '')).toLowerCase();
+      let cat = (POR_NOMBRE.find(([re]) => re.test(txt)) || [])[1] || porZona(u, v, alto);
+      const zona = /llantas|frenos/.test(cat) ? cat + (u < 0.5 ? 'T' : 'D') : cat;
+      if (verZonas) m.material = new THREE.MeshStandardMaterial({ color: COL[cat] });
       m.castShadow = true;
-      const cat = b.zona.replace(/[TD]$/, '');
-      m.userData.cat = cat; m.userData.base = b.mat;
+      m.userData.cat = cat; m.userData.base = m.material;
       mallas.push(m);
-      (grupos[b.zona] ||= new THREE.Group()).add(m);
+      if (!grupos[zona]) { const g = new THREE.Group(); const a = ajuste.clone(); g.add(a); grupos[zona] = { g, a }; }
+      grupos[zona].a.add(m);
     }
-    for (const [zona, g] of Object.entries(grupos)) {
+    for (const [zona, { g }] of Object.entries(grupos)) {
       g.userData.cat = zona.replace(/[TD]$/, '');
       root.add(g);
-      const cz = new THREE.Box3().setFromObject(g).getCenter(V(0, 0, 0)); cz.y += root.position.y;
-      partes.push({ g, cat: g.userData.cat, off: V(0, 0, 0), centro: cz });
+      partes.push({ g, cat: g.userData.cat, off: (SALIDA[zona] || V(0, 0.3, 0)).clone() });
     }
+    root.position.y = -alto / 2 - 0.05;
+    if (verZonas) console.table(lista.slice(0, 400).map(o => ({ n: nombreDe(o), mat: o.material.name })));
     listo = true;
     alListo && alListo();
   }, undefined, e => console.warn('No se pudo cargar la moto', e));
 
-  function clasificar(u, v, mitadAlto, w) {
-    // radio de rueda en unidades u: r (en altos) * alto / largo
-    const ancho = w;
-    if (w > 0.1 && v < 0.38 && u < 0.62) return 'motor'; // exhosto (lado derecho)
-    for (const [k, w] of [['T', ZONAS.ruedaT], ['D', ZONAS.ruedaD]]) {
-      const du = (u - w.u) * 2 / (mitadAlto * 2), dv = v - w.v;
-      const d = Math.hypot(du, dv);
-      if (d < w.r && (Math.abs(ancho) < 0.07 || d > w.r * 0.62)) return (d > w.r * 0.62 ? 'llantas' : 'frenos') + k;
-    }
-    for (const [cat, u0, u1, v0, v1] of ZONAS.cajas) if (u >= u0 && u <= u1 && v >= v0 && v <= v1) return cat;
+  function nombreDe(o) { let s = '', p = o; for (let i = 0; i < 4 && p; i++, p = p.parent) s += ' ' + (p.name || ''); return s; }
+  function porZona(u, v) {
+    if (v < 0.55 && (u < 0.3 || u > 0.72)) return 'llantas';
+    if (u > 0.3 && u < 0.62 && v < 0.5) return 'motor';
+    if (u > 0.68 && v >= 0.55) return 'suspension';
     return 'carroceria';
   }
 
   // ---------- interacción ----------
-  let dist = 5; const DIR = V(1.7, 0.75, 3).normalize(); const OBJ = V(0, 0, 0);
-  let explode = 0, explodeMeta = 0, foco = null, giro = 0, zoom = 1;
+  let dist = 5; const DIR = V(1.7, 0.75, 3).normalize(); const OBJ = V(0, 0.12, 0);
+  let explode = 0, explodeMeta = 0, foco = null, giro = 0;
   function setFoco(cat) {
     foco = cat;
     for (const m of mallas) {
       const b = m.userData.base;
-      if (!cat) { m.material = b; continue; }
-      if (m.userData.cat === cat) { const c = b.clone(); c.emissive = new THREE.Color(0x35c614); c.emissiveIntensity = 0.55; m.material = c; }
-      else { const c = b.clone(); c.color = c.color.clone().lerp(new THREE.Color(0xffffff), 0.55); m.material = c; }
+      if (!cat || m.userData.cat === cat) { m.material = b; continue; }
+      const c = b.clone(); c.transparent = true; c.opacity = 0.16; c.depthWrite = false; m.material = c;
     }
   }
 
@@ -178,14 +148,14 @@ export function crearMoto(canvas, { onPick, url = 'moto.glb', alListo } = {}) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const hf = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
-    const ancho = w / h < 0.8 ? 2.9 : 4.6;
+    const ancho = w / h < 0.8 ? 2.35 : 4.6;
     dist = Math.max(4.4, ancho / 2 / Math.tan(hf / 2));
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(medir).observe(canvas);
   medir();
-  camera.position.copy(DIR).multiplyScalar(dist);
-  if (controls) controls.target.set(0, 0, 0);
+  camera.position.copy(OBJ).addScaledVector(DIR, dist);
+  if (controls) controls.target.copy(OBJ);
 
   let visible = true;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
@@ -200,14 +170,11 @@ export function crearMoto(canvas, { onPick, url = 'moto.glb', alListo } = {}) {
     if (!controls) root.rotation.y += (giro - root.rotation.y) * Math.min(1, dt * 4);
     else if (!reduce && !foco && e < 0.02) root.rotation.y += dt * 0.1;
     const altoV = canvas.clientWidth / canvas.clientHeight < 0.8;
-    const zs = foco ? partes.filter(p => p.cat === foco) : [];
-    const meta = V(0, 0.12 - e * (altoV ? 0.25 : 0), 0);
-    if (zs.length) { meta.set(0, 0, 0); zs.forEach(p => meta.add(p.centro.clone().applyAxisAngle(V(0, 1, 0), root.rotation.y))); meta.divideScalar(zs.length); meta.multiplyScalar(0.5); if (altoV) meta.y -= 0.3; else meta.x -= 0.5; }
-    OBJ.lerp(meta, Math.min(1, dt * 4));
-    zoom += ((zs.length ? 0.9 : 1) - zoom) * Math.min(1, dt * 4);
-    piso.position.y = root.position.y;
-    if (controls) { const off = camera.position.clone().sub(controls.target).setLength(dist * zoom); controls.target.copy(OBJ); camera.position.copy(OBJ).add(off); controls.update(); }
-    else { camera.position.copy(OBJ).addScaledVector(DIR, dist * zoom); camera.lookAt(OBJ); }
+    OBJ.set(altoV ? 0 : -0.5 * e, 0.12 - e * (altoV ? 0.25 : 0.05), 0);
+    root.scale.setScalar(1 - e * (altoV ? 0.22 : 0.2));
+    piso.position.y = root.position.y * root.scale.y;
+    if (controls) { const off = camera.position.clone().sub(controls.target).setLength(dist); controls.target.copy(OBJ); camera.position.copy(OBJ).add(off); controls.update(); }
+    else { camera.position.copy(OBJ).addScaledVector(DIR, dist); camera.lookAt(OBJ); }
     renderer.render(scene, camera);
   });
 
