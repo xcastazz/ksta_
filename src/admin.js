@@ -1042,7 +1042,7 @@ function viewAudit(el, force) {
       <div class="tx-head"><h2>Auditoría web</h2><p class="muted">Responde las preguntas mirando la página del cliente. Las notas se calculan solas y al final generas el documento listo para guardar como PDF.</p></div>
       ${reqs.length ? `<label class="au-load">Cargar datos de una solicitud<select id="auLead"><option value="">Escoge una solicitud de auditoría…</option>${reqs.map((l) => `<option value="${l.id}" ${aud.leadId === l.id ? 'selected' : ''}>${esc(l.business || l.name)} · ${new Date(l.created_at).toLocaleDateString('es')}</option>`).join('')}</select></label>` : ''}
       <div class="au-card"><h3>1. El cliente</h3><div class="au-grid">
-        ${inp('client', 'Empresa', 'Ej: Compañía Soluciones Legales')}${inp('city', 'Ciudad', 'Bogotá')}
+        ${inp('client', 'Empresa', 'Ej: Panadería La Espiga')}${inp('city', 'Ciudad', 'Bogotá')}
         ${inp('url', 'Página web', 'https://…', 'url')}${inp('headline', 'Frase de portada (opcional)', 'tu página puede ganar más clientes.')}
       </div></div>
       <div class="au-card"><h3>2. Las preguntas</h3><p class="muted small">Toca la respuesta. Si algo está mal, puedes escribir lo que viste para que salga en el documento.</p>

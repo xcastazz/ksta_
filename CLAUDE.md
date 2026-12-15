@@ -76,7 +76,7 @@ inicio, promo, opiniones, proyectos, manifiesto, servicios, plantillas, paquetes
 - **Ojo:** los proyectos gratis de Supabase se pausan tras 7 días sin uso. Si el panel falla, hay que entrar a supabase.com y reactivarlo.
 
 ### Otras páginas dentro de `public/`
-- `propuestas/<cliente>/`: vistas previas que se muestran al cliente antes de cerrar (ej. `propuestas/maak`, con camión 3D y letreros de carretera; `propuestas/soluciones-legales`).
+- `propuestas/<cliente>/`: vistas previas que se muestran al cliente antes de cerrar (ej. `propuestas/maak`, con camión 3D y letreros de carretera).
 - `auditoria-web/`, `paginas-web/`, `logos/`, `muestras/`: páginas de servicios y ejemplos.
 - `privacidad.html`, `robots.txt`, `sitemap.xml`.
 
@@ -119,9 +119,8 @@ Se le entrega una guía en PDF con capturas.
 
 | Carpeta | Cliente | En vivo | Notas |
 |---|---|---|---|
-| `solucioneslegales` | Compañía Soluciones Legales (abogados, Bogotá) | soluciones-legales.jc-casta00.workers.dev | Repo privado `xcastazz/soluciones-legales`. Varias páginas generadas por `tools/build-pages.mjs` (`node tools/build-pages.mjs` y luego deploy). Paleta "papel y bronce", fuentes Newsreader + Hanken Grotesk. D1 + R2 + correo + panel `/admin/`. Material del cliente en `_cliente/` (ignorado). Reels en `public/video/reels/`. |
 | `laura` | Laura Trespalacios (ilustradora, portafolio) | laura-trespalacios.jc-casta00.workers.dev | Repo privado `xcastazz/laura-trespalacios`. Buzón privado `/buzon/`. Fuente propia "Laura Mano" (`public/fonts/laura-mano.otf`) hecha con `tools/mkfont.mjs` desde su alfabeto dibujado. Versión de css/js con `?v=N`. |
-| `csl-video` | Videos y reels (Remotion) | — | Repo privado `xcastazz/csl-video`. Ver §6. |
+| `csl-video` | Videos y reels (Remotion) | — | Solo copia local (el repo en GitHub se pidió borrar en dic. 2026). Ver §6. |
 | `elsilencio` | El Silencio (lotes campestres, Urabá) | el-silencio.jc-casta00.workers.dev | Repo privado `xcastazz/el-silencio`. Lotes vendidos marcados, videos y sección Urabá. |
 | `ivbags` | IV Bags | ivbagss.com | Repo `xcastazz/ivbags`. Usa Supabase Storage. |
 | `catalogotec` | Catálogo | catalogo.jc-casta00.workers.dev | Repo `xcastazz/catalogo`. |
@@ -130,7 +129,7 @@ Se le entrega una guía en PDF con capturas.
 | `saiko` | **Saikō** (cócteles granizados a domicilio, Chigorodó, Antioquia; WhatsApp 323 549 0840; 6 p. m. a 12 a. m.) | saiko.jc-casta00.workers.dev | Repo privado `xcastazz/saiko`. Estilo tomado del vaso real del cliente (fotos en `_cliente/`): negro, rojo, azul noche, olas seigaiha y bambú rojo y blanco. Portada: solo "SAIKŌ" (Russo One, la letra del logo; textos en Outfit) sobre el pincel rojo (`public/img/pincel.png`). Precios: pequeño $14.000, grande $16.000 (columnas `precio` y `precio_grande`). Botones claros con íconos Phosphor (`public/js/iconos.js`), botón fijo "Ver mi pedido", hojas de bambú que caen lento (`public/js/hojas.js`), aviso de edad, mapa Leaflet/OpenStreetMap para marcar la entrega con puntero (obligatorio; Nominatim llena barrio). La tienda abre y cierra sola con `hora_abre`/`hora_cierra` (hora Colombia) y se puede pausar. Panel: pedidos por estado con ruta y aviso por WhatsApp, mapa de entregas, ventas (día de 6 a. m. a 6 a. m.), menú con vista previa y fotos en R2 `saiko-fotos` (`/fotos/*`), clientes. D1 `saiko-db`; menú, fotos, horario, zona, domicilio y WhatsApp se editan en `/admin/` (contraseña en `Proyectos/.saiko-admin-pass.txt`). Seguimiento `/?pedido=ID&t=TOKEN`. |
 | `asojuccsa` | **ASOJUCCSA** (Asociación de Juntas Comunales Campesinas de la Serranía del Abibe; Piedras Blancas, Carepa) | asojuccsa.jc-casta00.workers.dev | Repo privado `xcastazz/asojuccsa`. Se usan los logos ORIGINALES del cliente (el dueño lo pidió así), recortados en círculo de los afiches `_cliente/72.png` y `73.png`: `public/img/abibe-original.webp`, `abibe-96.png` y `mesa-original.webp`. El original de ABIBE es de baja resolución: pedir uno más grande. Estilo "cartel comunitario": Bricolage Grotesque (títulos) + Atkinson Hyperlegible (la stencil se veía mal en celular), botones como sellos de caucho, grano de papel, sol en trama de imprenta, fechas como almanaque. Efectos con razón: montañas en capas (entrar a la serranía), ruta Carepa→Belencito que se dibuja, río que baja y enciende las 15 veredas. Documentos legales en `public/docs/` (originales en `_cliente/`). **No se publican cédulas ni celulares personales de presidentes.** D1 `asojuccsa-db` (mensajes y publicaciones) + R2 `asojuccsa-fotos` + panel `/admin/` con Mensajes y Eventos y noticias (la sección aparece sola en la página cuando hay publicaciones) (contraseña en `Proyectos/.asojuccsa-admin-pass.txt`). |
 
-> **Repositorios:** todos los proyectos están en GitHub (`xcastazz`); los de clientes son **privados**. En otro computador: `git clone https://github.com/xcastazz/<repo>.git` dentro de `Documents/Proyectos/`. No van en git: `node_modules`, `.wrangler`, el material de clientes (`_cliente/`, `material/`, `original.mp4`), los clips y renders de `csl-video` (`public/clips`, `out`, `tmp`, `whisper.cpp`) ni las contraseñas de los paneles (archivos locales `Proyectos/.csl-admin-pass.txt`, `Proyectos/.laura-buzon-pass.txt` y `Proyectos/.asisst-admin-pass.txt`, y *secrets* en Cloudflare). Para volver a generar los clips de los reels hace falta el material original del cliente.
+> **Repositorios:** todos los proyectos están en GitHub (`xcastazz`); los de clientes son **privados**. En otro computador: `git clone https://github.com/xcastazz/<repo>.git` dentro de `Documents/Proyectos/`. No van en git: `node_modules`, `.wrangler`, el material de clientes (`_cliente/`, `material/`, `original.mp4`), los clips y renders de `csl-video` (`public/clips`, `out`, `tmp`, `whisper.cpp`) ni las contraseñas de los paneles (archivos locales `Proyectos/.laura-buzon-pass.txt` y `Proyectos/.asisst-admin-pass.txt`, y *secrets* en Cloudflare). Para volver a generar los clips de los reels hace falta el material original del cliente.
 
 ---
 
@@ -143,7 +142,7 @@ Skills instaladas en `~/.claude/skills` (hay que instalarlas de nuevo en un comp
 Herramientas de línea de comandos que se usan (se instalan con `npm i --no-save` en una carpeta de trabajo):
 - `puppeteer-core` + `ws` con el Chrome instalado (`C:/Program Files/Google/Chrome/Application/chrome.exe`): capturas, PDFs desde HTML y revisión de páginas.
 - `ffmpeg-static`: cortar videos, sacar fotogramas, normalizar audio.
-- `sharp`: recortar, quitar fondos (por ejemplo el logo dorado de Soluciones Legales), dar color a las fotos.
+- `sharp`: recortar, quitar fondos, dar color a las fotos.
 - `pdfjs-dist`, `pdf-to-img` y `mammoth`: leer PDFs y Word del cliente (con pdfjs también se sacan las fotos incrustadas de un brochure a tamaño original).
 - `axe-core` (inyectado con puppeteer): revisión automática de accesibilidad. Además, cada página nueva pasa una prueba funcional con puppeteer: errores de consola, desborde horizontal, tamaño de botones, menús, formularios (validaciones y envío real que luego se borra) y panel protegido.
 - `potrace` + `opentype.js`: convertir un alfabeto dibujado a mano en una fuente `.otf`.
@@ -210,10 +209,8 @@ Proyecto Remotion (React) para reels verticales 1080×1920 a 30 fps.
 
 ## 8. Pendientes conocidos
 
-- **Soluciones Legales:**
-  - conectar su dominio y quitar el `noindex`;
-  - faltan su NIT y testimonios reales;
-  - confirmar quién es quién en los videos para poner foto con nombre.
 - **Laura:** imágenes en alta calidad, revisar textos en inglés y dominio propio.
 - **MAAK:** corregir en el panel el precio del cliente a $600.000 y añadir el nombre y teléfono del contacto.
 - **KstaStudio:** testimonios reales (nunca inventados) y más proyectos en el portafolio.
+
+> **Soluciones Legales** se eliminó por completo en dic. 2026 a pedido del dueño (página, base de datos, archivos, vista previa, portafolio y carpetas). No volver a mencionarla ni usarla como ejemplo.

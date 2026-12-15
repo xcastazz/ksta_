@@ -17,15 +17,6 @@ export const PROJECTS = [
     tags: ['Web 3D', 'Bienes raíces', 'Videos'],
   },
   {
-    name: 'Soluciones Legales',
-    url: '/propuestas/soluciones-legales/',
-    domain: 'soluciones-legales', shot: '/shots/soluciones-legales.webp',
-    type: 'Abogados · Bogotá',
-    desc: 'Auditoría completa de su página y un rediseño elegante, claro y pensado para que la gente agende su consulta.',
-    tags: ['Auditoría', 'Rediseño', 'Web'],
-    links: [['Ver el rediseño', '/propuestas/soluciones-legales/'], ['Ver la auditoría', '/propuestas/soluciones-legales/Auditoria-Soluciones-Legales-KstaStudio.pdf']],
-  },
-  {
     name: 'MAEVO',
     url: 'https://catalogo.jc-casta00.workers.dev/#catalogo',
     domain: 'catalogo.maevo', shot: '/shots/maevo.webp',
