@@ -2,206 +2,322 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Inversiones Durval S.A.S · Catálogo de repuestos para moto · Chigorodó</title>
-<meta name="description" content="Almacén multimarca de repuestos, lubricantes y accesorios para moto en Chigorodó. Busca tu repuesto y cotízalo por WhatsApp.">
-<meta name="theme-color" content="#f5f5f7">
+<title>Inversiones Durval S.A.S · Repuestos para moto en Chigorodó</title>
+<meta name="description" content="Inversiones Durval S.A.S: repuestos, lubricantes y accesorios para moto, multimarca, en Chigorodó.">
+<meta name="theme-color" content="#f4faf1">
 <link rel="icon" href="logo-negro.svg?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="durval.css?v=19">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tinta:#0f1a0c; --gris:#5b6657; --verde:#3fc31a; --verde-o:#1f7a0a;
+  --vidrio:rgba(255,255,255,.38);
+  --r:32px; --ancho:1120px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:"Inter Tight",system-ui,sans-serif;color:var(--tinta);background:#f7fbf5;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100svh}
+img,svg{display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--verde-o);outline-offset:3px;border-radius:12px}
+
+/* fondo: luces verdes difuminadas que se mueven despacio */
+.fondo{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 80% at 50% -10%,#ffffff 0%,#f3faef 45%,#eaf6e4 100%)}
+.luz{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;will-change:transform}
+.l1{width:56vmax;height:56vmax;left:-14vmax;top:-12vmax;background:radial-gradient(circle,#9cf07a 0%,rgba(156,240,122,0) 68%);animation:flota1 26s ease-in-out infinite alternate}
+.l2{width:48vmax;height:48vmax;right:-16vmax;top:18vh;background:radial-gradient(circle,#4fd52a 0%,rgba(79,213,42,0) 66%);opacity:.45;animation:flota2 32s ease-in-out infinite alternate}
+.l3{width:40vmax;height:40vmax;left:20vw;bottom:-18vmax;background:radial-gradient(circle,#d8ffc4 0%,rgba(216,255,196,0) 70%);animation:flota3 22s ease-in-out infinite alternate}
+.l4{width:30vmax;height:30vmax;left:var(--px,50%);top:var(--py,40%);transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(120,230,80,.55),rgba(120,230,80,0) 70%);opacity:.6;transition:left 1.2s cubic-bezier(.2,.7,.2,1),top 1.2s cubic-bezier(.2,.7,.2,1)}
+@keyframes flota1{to{transform:translate(12vw,10vh) scale(1.12)}}
+@keyframes flota2{to{transform:translate(-14vw,-6vh) scale(.9)}}
+@keyframes flota3{to{transform:translate(10vw,-12vh) scale(1.15)}}
+.grano{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* vidrio líquido */
+.vidrio{position:relative;isolation:isolate;background:var(--vidrio);
+  backdrop-filter:blur(22px) saturate(190%) brightness(1.06);-webkit-backdrop-filter:blur(22px) saturate(190%) brightness(1.06);
+  border-radius:var(--r);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.4),
+             0 1px 2px rgba(20,60,10,.05),0 18px 50px -12px rgba(30,90,15,.18)}
+.vidrio::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;z-index:2;
+  background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,.15) 35%,rgba(255,255,255,0) 55%,rgba(255,255,255,.6));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.vidrio::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;opacity:0;transition:opacity .4s;
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.75),rgba(255,255,255,0) 60%)}
+.vidrio:hover::after,.vidrio.toque::after{opacity:1}
+.vidrio>*{position:relative;z-index:3}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.vidrio{background:rgba(255,255,255,.86)}}
+
+.ancho{max-width:var(--ancho);margin:0 auto;padding:0 24px}
+
+/* barra */
+.barra{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;width:min(calc(100% - 28px),760px);border-radius:980px;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 12px}
+.barra .marca{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;letter-spacing:-.01em}
+.barra .marca img{width:34px;height:34px}
+.barra nav{margin-left:auto;display:flex;gap:4px}
+.barra nav a{text-decoration:none;font-size:15px;font-weight:500;color:var(--gris);padding:10px 14px;border-radius:980px;transition:background .25s,color .25s}
+.barra nav a:hover{background:rgba(255,255,255,.6);color:var(--tinta)}
+.barra nav .ir{background:var(--tinta);color:#fff}
+.barra nav .ir:hover{background:#000;color:#fff}
+
+/* portada */
+.portada{min-height:100svh;display:grid;place-items:center;text-align:center;padding:120px 0 80px}
+.medalla{width:clamp(220px,30vw,320px);aspect-ratio:1;border-radius:50%;margin:0 auto;display:grid;place-items:center;
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity 1s,filter 1s}
+.medalla img{width:76%;height:76%;filter:drop-shadow(0 6px 14px rgba(40,120,20,.18))}
+.medalla .anillo{position:absolute;inset:-14px;border-radius:50%;border:1px solid rgba(255,255,255,.9);opacity:.7;animation:respira 6s ease-in-out infinite}
+.medalla .anillo.b{inset:-30px;opacity:.35;animation-delay:-3s}
+@keyframes respira{50%{transform:scale(1.04);opacity:.15}}
+.portada h1{margin-top:48px;font-size:clamp(44px,7.6vw,104px);line-height:.98;font-weight:700;letter-spacing:-.045em}
+.portada h1 span{display:block;font-size:.42em;letter-spacing:-.02em;font-weight:600;color:var(--verde-o);margin-top:14px}
+.portada .sub{margin:22px auto 0;max-width:30ch;font-size:clamp(18px,2.1vw,23px);color:var(--gris)}
+.acciones{margin-top:36px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 28px;border-radius:980px;font-family:inherit;font-weight:600;font-size:17px;text-decoration:none;cursor:pointer;border:0;transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}
+.btn svg{width:20px;height:20px}
+.btn-verde{background:linear-gradient(180deg,#46cf1e,#2a9e0c);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 12px 30px -8px rgba(42,158,12,.55)}
+.btn-vidrio{color:var(--tinta)}
+.bajar{margin:64px auto 0;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:var(--gris);text-decoration:none}
+.bajar svg{width:20px;height:20px;animation:bajar 2.4s ease-in-out infinite}
+@keyframes bajar{50%{transform:translateY(5px)}}
+
+/* secciones */
+section{padding:110px 0}
+.titulo{font-size:clamp(34px,5vw,64px);line-height:1.02;font-weight:700;letter-spacing:-.04em;max-width:16ch}
+.intro{margin-top:18px;font-size:clamp(17px,1.6vw,20px);color:var(--gris);max-width:46ch}
+
+.somos-in{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:stretch}
+.somos-txt{padding:48px}
+.somos-txt p{font-size:clamp(18px,1.7vw,21px);color:#2f3a2b;margin-top:18px}
+.lema{padding:48px;display:flex;flex-direction:column;justify-content:flex-end;min-height:340px;overflow:hidden}
+.lema q{font-size:clamp(32px,3.8vw,50px);line-height:1.04;font-weight:700;letter-spacing:-.035em;quotes:none}
+.lema small{display:block;margin-top:14px;color:var(--gris);font-size:15px}
+.lema .orbe{position:absolute;width:300px;height:300px;right:-80px;top:-90px;border-radius:50%;z-index:0;
+  background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.95),rgba(150,235,110,.55) 40%,rgba(63,195,26,.35) 70%,transparent 72%);animation:gira 18s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+.cosas{margin-top:48px;display:grid;grid-template-columns:repeat(5,1fr);gap:14px;list-style:none}
+.cosa{padding:26px 22px 24px;border-radius:26px;display:flex;flex-direction:column;gap:18px;min-height:168px}
+.cosa.ya{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.cosa.ya:hover{transform:translateY(-6px)}
+.cosa i{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(205,245,185,.7));box-shadow:inset 0 1px 0 #fff,0 6px 16px -6px rgba(40,140,20,.35);color:var(--verde-o)}
+.cosa i svg{width:26px;height:26px}
+.cosa b{font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.2;margin-top:auto}
+
+.marcas{padding:0 0 110px}
+.cinta{border-radius:980px;overflow:hidden;padding:22px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.cinta-in{display:flex;gap:56px;width:max-content;animation:corre 30s linear infinite}
+.cinta-in span{font-size:clamp(24px,3vw,36px);font-weight:700;letter-spacing:-.03em;color:rgba(15,26,12,.82);white-space:nowrap}
+.cinta-in span:nth-child(even){color:var(--verde-o)}
+@keyframes corre{to{transform:translateX(-50%)}}
+.marcas p{text-align:center;color:var(--gris);margin-top:18px;font-size:15px}
+
+.visita-in{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:48px}
+.datos{padding:14px 34px;list-style:none}
+.datos li{display:flex;gap:18px;align-items:center;padding:24px 0;border-bottom:1px solid rgba(15,26,12,.08)}
+.datos li:last-child{border-bottom:0}
+.datos svg{width:26px;height:26px;color:var(--verde-o);flex:none}
+.datos small{display:block;color:var(--gris);font-size:14px}
+.datos b{font-size:19px;font-weight:600;letter-spacing:-.01em}
+.datos em{font-style:normal;color:var(--gris);font-weight:500}
+.mapa{padding:34px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:28px;min-height:320px;overflow:hidden}
+.mapa .calles{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.6;pointer-events:none}
+.mapa .pin{width:72px;height:72px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(180deg,#46cf1e,#2a9e0c);color:#fff;box-shadow:0 14px 30px -10px rgba(42,158,12,.6)}
+.mapa .pin svg{width:34px;height:34px}
+.mapa .pin::after{content:"";position:absolute;inset:-10px;border-radius:30px;border:2px solid rgba(63,195,26,.45);animation:onda 2.6s ease-out infinite}
+@keyframes onda{from{transform:scale(.85);opacity:1}to{transform:scale(1.5);opacity:0}}
+.mapa h3{font-size:clamp(28px,3vw,38px);line-height:1.05;letter-spacing:-.035em;font-weight:700}
+
+.pie{padding:40px 0 60px}
+.pie-in{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:22px 28px;border-radius:26px}
+.pie-in p{font-size:14px;color:var(--gris)}
+.pie-in strong{color:var(--tinta)}
+.pie-in a{color:var(--verde-o)}
+.aviso{font-size:13px;color:var(--gris);text-align:center;margin-top:16px}
+
+/* aparición: se aclara desde un desenfoque, como el vidrio */
+.aparece{opacity:0;filter:blur(14px);transform:translateY(26px) scale(.985);transition:opacity 1s cubic-bezier(.2,.7,.2,1) var(--d,0s),filter 1s cubic-bezier(.2,.7,.2,1) var(--d,0s),transform 1s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
+.aparece.ya{opacity:1;filter:none;transform:none}
+.medalla.aparece.ya{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+
+@media (max-width:980px){.cosas{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:820px){
+  .barra nav a:not(.ir){display:none}
+  .barra .marca span{font-size:15px}
+  .somos-in,.visita-in{grid-template-columns:1fr}
+  .somos-txt,.lema{padding:32px 26px}
+  .lema{min-height:260px}
+  section{padding:80px 0}
+  .marcas{padding-bottom:80px}
+  .datos{padding:6px 24px}
+  .mapa{padding:28px 24px}
+}
+@media (max-width:560px){
+  .barra .marca span{display:none}
+  .cosas{grid-template-columns:1fr 1fr;gap:10px}
+  .cosa{min-height:140px;padding:20px 18px}
+  .cosa b{font-size:16px}
+  .acciones{flex-direction:column;padding:0 8px}
+  .acciones .btn,.mapa .btn{width:100%;justify-content:center}
+  .mapa{align-items:stretch}
+  .pie-in{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.aparece{opacity:1;filter:none;transform:none}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-<a class="saltar" href="#catalogo">Ir al catálogo</a>
+<div class="fondo" aria-hidden="true"><div class="luz l1"></div><div class="luz l2"></div><div class="luz l3"></div><div class="luz l4" id="luzMano"></div></div>
+<div class="grano" aria-hidden="true"></div>
 
-<aside class="cinta" aria-label="Aviso de vista previa">
-  Vista previa de KstaStudio_ para Inversiones Durval S.A.S. Productos y precios de ejemplo.
-  <a href="admin/">Ver el panel del negocio</a>
-</aside>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-motor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4h4M12 4v3M5 9V7h9.5L18 10h2v6h-2l-3 3H8.5L5 15.5V9z"/><path d="M2 11v4M5 13H2"/></symbol>
+  <symbol id="i-freno" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M16.5 5.5a8 8 0 0 1 2 3.5"/></symbol>
+  <symbol id="i-cadena" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-rayo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+  <symbol id="i-gota" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3s7 7.2 7 12a7 7 0 0 1-14 0c0-4.8 7-12 7-12z"/><path d="M9 15a3 3 0 0 0 3 3" stroke-linecap="round"/></symbol>
+  <symbol id="i-llanta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 7v2M12 15v2M7 12h2M15 12h2"/></symbol>
+  <symbol id="i-luz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 5a7 7 0 0 0 0 14h1V5h-1z"/><path d="M15 8h6M15 12h6M15 16h6"/></symbol>
+  <symbol id="i-resorte" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v3M12 19v3M7 5h10M7 19h10M8 8l8 2-8 2 8 2-8 2"/></symbol>
+  <symbol id="i-moto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="16" r="3.5"/><circle cx="19" cy="16" r="3.5"/><path d="M5 16h6l3-6h-4M14 10l5 6M14 6h3l1 4"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4" stroke-linecap="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-whatsapp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19L4 20z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2L9 9.5z" stroke-width="1.4"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-abajo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+</svg>
 
-<header class="barra">
-  <div class="barra-in">
-    <a class="marca" href="#inicio"><img src="logo-negro.svg?v=2" alt="" width="40" height="40"><span>Inversiones Durval S.A.S</span></a>
-    <nav class="menu" aria-label="Secciones">
-      <a href="#moto">La moto</a>
-      <a href="#catalogo">Catálogo</a>
-      <a href="#lubricantes">Lubricantes</a>
-      <a href="#ubicacion">Dónde estamos</a>
-    </nav>
-    <button class="bolsa" id="abrirLista" type="button" aria-label="Ver mi lista de cotización">
-      <svg aria-hidden="true"><use href="#i-shopping-bag"/></svg><span id="cuenta">0</span>
-    </button>
-  </div>
+<header class="barra vidrio">
+  <a class="marca" href="#inicio" aria-label="Inversiones Durval S.A.S, inicio"><img src="logo-negro.svg?v=2" alt="" width="34" height="34"><span>Inversiones Durval S.A.S</span></a>
+  <nav aria-label="Secciones">
+    <a href="#somos">Nosotros</a>
+    <a href="#encuentras">Repuestos</a>
+    <a class="ir" href="#visitanos">Visítanos</a>
+  </nav>
 </header>
 
 <main>
-  <section class="escena" id="inicio" aria-label="Moto en 3D por partes">
-    <div class="pega" id="moto">
-      <canvas id="lienzo" aria-label="Moto en 3D. Toca una parte para ver sus repuestos."></canvas>
-
-      <div class="capa capa-portada" id="capaPortada">
-        <h1>Repuestos para tu moto.</h1>
-        <p class="sub-h">Multimarca. En Chigorodó.</p>
+  <section class="portada" id="inicio">
+    <div class="ancho">
+      <div class="medalla vidrio aparece" id="medalla">
+        <span class="anillo" aria-hidden="true"></span><span class="anillo b" aria-hidden="true"></span>
+        <img src="logo-negro.svg?v=2" alt="Logo de Inversiones Durval S.A.S" width="240" height="240">
       </div>
-      <div class="capa capa-pie" id="capaPie">
-        <div class="acciones">
-          <a class="btn btn-azul" href="#catalogo">Ver el catálogo</a>
-          <button class="btn btn-enlace" type="button" id="desarmar">Ver la moto por partes<svg aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
-        </div>
+      <h1 class="aparece" style="--d:.12s">Inversiones Durval<span>Repuestos para tu moto en Chigorodó</span></h1>
+      <p class="sub aparece" style="--d:.24s">Repuestos, lubricantes y accesorios. Multimarca.</p>
+      <div class="acciones aparece" style="--d:.36s">
+        <a class="btn btn-verde" href="#visitanos"><svg aria-hidden="true"><use href="#i-pin"/></svg>Cómo llegar</a>
+        <a class="btn btn-vidrio vidrio" href="#encuentras"><span>Qué encuentras</span><svg aria-hidden="true"><use href="#i-flecha"/></svg></a>
       </div>
-
-      <div class="capa capa-parte" id="capaParte" aria-live="polite" hidden>
-        <span class="parte-icono"><svg aria-hidden="true"><use id="parteIco" href="#i-engine"/></svg></span>
-        <h2 id="parteNombre">Motor</h2>
-        <p id="parteTexto"></p>
-        <button class="btn btn-verde" type="button" id="parteVer">Ver repuestos</button>
-      </div>
-
-      <div class="chips-partes" role="group" aria-label="Partes de la moto" id="chipsPartes"></div>
-      <p class="pista" id="pista">Toca una parte de la moto</p>
+      <a class="bajar vidrio aparece" style="--d:.5s" href="#somos" aria-label="Bajar a Nosotros"><svg aria-hidden="true"><use href="#i-abajo"/></svg></a>
     </div>
   </section>
 
-  <section class="promesa claro">
+  <section id="somos" aria-labelledby="tSomos">
+    <div class="ancho somos-in">
+      <div class="somos-txt vidrio aparece">
+        <h2 class="titulo" id="tSomos">Tu moto, siempre andando.</h2>
+        <p>Somos un almacén de repuestos para moto en Chigorodó, Antioquia. Tenemos piezas para el motor, los frenos, la parte eléctrica y mucho más.</p>
+        <p>Ven, cuéntanos qué moto tienes y qué necesitas, y te ayudamos a encontrar el repuesto.</p>
+      </div>
+      <div class="lema vidrio aparece" style="--d:.12s">
+        <span class="orbe" aria-hidden="true"></span>
+        <q>¡Emprendiendo hacia el futuro!</q>
+        <small>Inversiones Durval S.A.S</small>
+      </div>
+    </div>
+  </section>
+
+  <section id="encuentras" aria-labelledby="tCosas">
     <div class="ancho">
-      <p class="grande">Dinos qué moto tienes y qué necesitas. <span>Te respondemos con precio y existencia por WhatsApp.</span></p>
-      <ul class="tres">
-        <li><svg aria-hidden="true"><use href="#i-storefront"/></svg><strong>Multimarca</strong>AKT, Bajaj, Honda, Yamaha, Suzuki, Hero, TVS, Kymco y más.</li>
-        <li><svg aria-hidden="true"><use href="#i-seal-check"/></svg><strong>Calidad Durval</strong>Repuestos originales y de buena marca.</li>
-        <li><svg aria-hidden="true"><use href="#i-whatsapp-logo"/></svg><strong>Cotiza al instante</strong>Arma tu lista aquí y envíala con un toque.</li>
+      <h2 class="titulo aparece" id="tCosas">Lo que encuentras.</h2>
+      <p class="intro aparece" style="--d:.08s">Lo que tu moto necesita para el día a día, en un solo lugar.</p>
+      <ul class="cosas">
+        <li class="cosa vidrio aparece"><i><svg aria-hidden="true"><use href="#i-motor"/></svg></i><b>Motor</b></li>
+        <li class="cosa vidrio aparece" style="--d:.05s"><i><svg aria-hidden="true"><use href="#i-freno"/></svg></i><b>Frenos</b></li>
+        <li class="cosa vidrio aparece" style="--d:.1s"><i><svg aria-hidden="true"><use href="#i-cadena"/></svg></i><b>Kit de arrastre</b></li>
+        <li class="cosa vidrio aparece" style="--d:.15s"><i><svg aria-hidden="true"><use href="#i-rayo"/></svg></i><b>Parte eléctrica</b></li>
+        <li class="cosa vidrio aparece" style="--d:.2s"><i><svg aria-hidden="true"><use href="#i-resorte"/></svg></i><b>Suspensión</b></li>
+        <li class="cosa vidrio aparece"><i><svg aria-hidden="true"><use href="#i-luz"/></svg></i><b>Luces</b></li>
+        <li class="cosa vidrio aparece" style="--d:.05s"><i><svg aria-hidden="true"><use href="#i-llanta"/></svg></i><b>Llantas</b></li>
+        <li class="cosa vidrio aparece" style="--d:.1s"><i><svg aria-hidden="true"><use href="#i-gota"/></svg></i><b>Lubricantes</b></li>
+        <li class="cosa vidrio aparece" style="--d:.15s"><i><svg aria-hidden="true"><use href="#i-moto"/></svg></i><b>Carrocería y chasis</b></li>
+        <li class="cosa vidrio aparece" style="--d:.2s"><i><svg aria-hidden="true"><use href="#i-escudo"/></svg></i><b>Accesorios</b></li>
       </ul>
     </div>
   </section>
 
-  <section class="catalogo claro" id="catalogo" aria-labelledby="tCat">
+  <div class="marcas">
     <div class="ancho">
-      <div class="cat-cab">
-        <h2 id="tCat">Catálogo</h2>
-        <p>Busca por nombre o por la moto que tienes. Productos y precios de ejemplo.</p>
-      </div>
-      <div class="filtros">
-        <label class="buscar">
-          <svg aria-hidden="true"><use href="#i-magnifying-glass"/></svg>
-          <span class="sr">Buscar repuesto</span>
-          <input id="q" type="search" placeholder="Pastillas, kit de arrastre, batería…" autocomplete="off">
-        </label>
-        <label class="sel">
-          <span class="sr">Marca de tu moto</span>
-          <select id="fMarca"><option value="">Todas las marcas de moto</option></select>
-        </label>
-      </div>
-      <div class="cats" id="fCats" role="group" aria-label="Categorías"></div>
-      <p class="resultado" id="resultado" aria-live="polite"></p>
-      <ul class="rejilla" id="rejilla"></ul>
-      <button type="button" class="btn mas-prod" id="masProd" hidden></button>
-      <div class="vacio" id="vacio" hidden>
-        <svg aria-hidden="true"><use href="#i-chat-circle-text"/></svg>
-        <h3>No lo vemos en el catálogo, pero puede que sí lo tengamos.</h3>
-        <p>Escríbenos y lo buscamos por ti.</p>
-        <button class="btn btn-negro" type="button" id="pedirRaro">Preguntar por WhatsApp</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="lubri oscuro" id="lubricantes" aria-labelledby="tLub">
-    <div class="ancho lubri-in">
-      <div>
-        <h2 id="tLub">El aceite correcto alarga la vida de tu motor.</h2>
-        <p>Cámbialo cada 2.000 a 3.000 km, o como diga el manual de tu moto. Si no sabes cuál usar, te decimos.</p>
-        <div class="acciones">
-          <button class="btn btn-verde" type="button" data-cat="lubricantes">Ver lubricantes</button>
-          <button class="btn btn-linea" type="button" id="queAceite">¿Qué aceite le echo?</button>
+      <div class="cinta vidrio aparece">
+        <div class="cinta-in" aria-hidden="true">
+          <span>AKT</span><span>Bajaj</span><span>Honda</span><span>Yamaha</span><span>Suzuki</span><span>Hero</span><span>TVS</span><span>Kymco</span><span>Victory</span>
+          <span>AKT</span><span>Bajaj</span><span>Honda</span><span>Yamaha</span><span>Suzuki</span><span>Hero</span><span>TVS</span><span>Kymco</span><span>Victory</span>
         </div>
       </div>
-      <div class="varilla" aria-hidden="true">
-        <div class="var-tubo"><div class="var-nivel" id="nivel"></div></div>
-        <span class="v-max">MÁX</span><span class="v-min">MÍN</span>
-      </div>
+      <p class="aparece">Multimarca: AKT, Bajaj, Honda, Yamaha, Suzuki, Hero, TVS, Kymco, Victory y más.</p>
     </div>
-  </section>
+  </div>
 
-  <section class="como claro" aria-labelledby="tComo">
+  <section id="visitanos" aria-labelledby="tVisita">
     <div class="ancho">
-      <h2 id="tComo">Cotizar es así de fácil.</h2>
-      <ol class="pasos">
-        <li><span>1</span><h3>Busca tu repuesto</h3><p>En el catálogo o tocando la parte en la moto.</p></li>
-        <li><span>2</span><h3>Agrégalo a tu lista</h3><p>Puedes agregar varios y decir para qué moto son.</p></li>
-        <li><span>3</span><h3>Envíala por WhatsApp</h3><p>Te confirmamos precio, existencia y te lo apartamos.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="ubica oscuro" id="ubicacion" aria-labelledby="tUbi">
-    <div class="ancho ubica-in">
-      <div>
-        <h2 id="tUbi">Te esperamos en Chigorodó.</h2>
-        <dl class="datos">
-          <div><dt><svg aria-hidden="true"><use href="#i-map-pin"/></svg>Dirección</dt><dd id="dDir"></dd></div>
-          <div><dt><svg aria-hidden="true"><use href="#i-clock"/></svg>Horario</dt><dd id="dHor"></dd></div>
-          <div><dt><svg aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>WhatsApp</dt><dd id="dWa"></dd></div>
-        </dl>
-        <a class="btn btn-linea" href="https://www.google.com/maps/search/?api=1&query=Inversiones+Durval+Chigorod%C3%B3" target="_blank" rel="noopener">Abrir en Google Maps</a>
+      <h2 class="titulo aparece" id="tVisita">Te esperamos en Chigorodó.</h2>
+      <div class="visita-in">
+        <ul class="datos vidrio aparece">
+          <li><svg aria-hidden="true"><use href="#i-pin"/></svg><div><small>Dirección</small><b>Calle 96 # 96A-03, Chigorodó</b> <em>(por confirmar)</em></div></li>
+          <li><svg aria-hidden="true"><use href="#i-reloj"/></svg><div><small>Horario</small><b><em>Por confirmar</em></b></div></li>
+          <li><svg aria-hidden="true"><use href="#i-whatsapp"/></svg><div><small>WhatsApp</small><b><em>Por confirmar</em></b></div></li>
+        </ul>
+        <div class="mapa vidrio aparece" style="--d:.12s">
+          <svg class="calles" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#3fc31a" stroke-opacity=".22" stroke-width="10" stroke-linecap="round"><path d="M-20 80 C120 60 220 120 420 90"/><path d="M-20 210 C140 190 260 250 420 220"/><path d="M90 -20 C110 120 70 200 120 320"/><path d="M290 -20 C270 100 320 200 280 320"/></g></svg>
+          <span class="pin"><svg aria-hidden="true"><use href="#i-pin"/></svg></span>
+          <h3>Abre el mapa y llega directo.</h3>
+          <a class="btn btn-verde" href="https://www.google.com/maps/search/?api=1&query=Inversiones+Durval+Chigorod%C3%B3" target="_blank" rel="noopener">Abrir en Google Maps<svg aria-hidden="true"><use href="#i-flecha"/></svg></a>
+        </div>
       </div>
-      <img class="sello-grande" src="logo-negro.svg?v=2" alt="Logo de Inversiones Durval S.A.S" width="260" height="260">
     </div>
   </section>
 </main>
 
 <footer class="pie">
-  <div class="ancho pie-in">
-    <p><strong>Inversiones Durval S.A.S</strong>. ¡Emprendiendo hacia el futuro!</p>
-    <p class="credito">Vista previa por <a href="https://kstastudio.com">KstaStudio_</a>. Moto 3D "Plusar" de raobott en Sketchfab.</p>
+  <div class="ancho">
+    <div class="pie-in vidrio">
+      <p><strong>Inversiones Durval S.A.S</strong>, Chigorodó, Antioquia</p>
+      <p>Vista previa por <a href="https://kstastudio.com">KstaStudio_</a></p>
+    </div>
+    <p class="aviso">Propuesta de diseño. La dirección, el horario y el WhatsApp se ajustan con los datos del negocio.</p>
   </div>
 </footer>
 
-<div class="ficha" id="ficha" hidden role="dialog" aria-modal="true" aria-labelledby="fNom">
-  <div class="ficha-caja">
-    <button class="x ficha-x" type="button" id="fCerrar" aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
-    <div class="ficha-3d"><canvas id="fLienzo" aria-label="Pieza en 3D. Arrastra para girarla."></canvas></div>
-    <div class="ficha-info">
-      <p class="ficha-cat" id="fCat"></p>
-      <h2 id="fNom"></h2>
-      <p class="ficha-compat" id="fCompat"></p>
-      <p class="ficha-ref" id="fRef"></p>
-      <p class="ficha-precio" id="fPrecio"></p>
-      <div class="ficha-acc">
-        <button class="btn btn-verde" type="button" id="fAgregar"></button>
-        <button class="btn btn-enlace" type="button" id="fEnMoto" aria-pressed="false"><svg aria-hidden="true"><use href="#i-motorcycle"/></svg>Ver dónde va en la moto</button>
-      </div>
-      <p class="ficha-nota" id="fPieza"></p>
-    </div>
-  </div>
-</div>
-<div class="velo" id="velo" hidden></div>
-<aside class="lista" id="lista" aria-label="Mi lista de cotización" hidden>
-  <div class="lista-cab">
-    <h2>Mi lista</h2>
-    <button class="x" type="button" id="cerrarLista" aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
-  </div>
-  <ul id="items"></ul>
-  <p class="lista-vacia" id="listaVacia">Aún no has agregado repuestos.</p>
-  <div class="lista-pie" id="listaPie">
-    <label>Tu moto (marca, modelo y año)<input id="miMoto" placeholder="Ej: Yamaha NMAX 2022"></label>
-    <label>Tu nombre<input id="miNombre" placeholder="Ej: Andrés" autocomplete="given-name"></label>
-    <p class="total">Total aproximado <strong id="total">$0</strong></p>
-    <button class="btn btn-verde ancho-total" type="button" id="enviar"><svg aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Enviar por WhatsApp</button>
-  </div>
-</aside>
-
-<div class="modal" id="aviso" hidden role="dialog" aria-modal="true" aria-labelledby="avTit">
-  <div class="modal-caja">
-    <h2 id="avTit">Así llegaría tu mensaje</h2>
-    <p>En la página real se abre WhatsApp con este texto listo. Falta el número de Durval. La solicitud ya aparece en el panel del negocio.</p>
-    <pre id="avMsg"></pre>
-    <button class="btn btn-negro" type="button" id="avOk">Entendido</button>
-  </div>
-</div>
-
-<script src="iconos.js"></script>
-<script src="data.js?v=11"></script>
-<script type="module" src="durval.js?v=22"></script>
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('ya'); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll('.aparece').forEach(el => io.observe(el));
+  // reflejo del vidrio donde está el mouse o el dedo
+  const brillo = e => {
+    const v = e.target.closest && e.target.closest('.vidrio'); if (!v) return;
+    const r = v.getBoundingClientRect();
+    v.style.setProperty('--mx', (e.clientX - r.left) + 'px'); v.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    if (e.pointerType !== 'mouse') { v.classList.add('toque'); clearTimeout(v._t); v._t = setTimeout(() => v.classList.remove('toque'), 700); }
+  };
+  addEventListener('pointermove', brillo, { passive: true });
+  addEventListener('pointerdown', brillo, { passive: true });
+  if (reduce) return;
+  // la luz verde sigue al mouse y el logo se inclina
+  const luz = document.getElementById('luzMano'), med = document.getElementById('medalla');
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    luz.style.setProperty('--px', e.clientX + 'px'); luz.style.setProperty('--py', e.clientY + 'px');
+    const r = med.getBoundingClientRect(); if (r.bottom < 0) return;
+    const x = (e.clientX - (r.left + r.width / 2)) / innerWidth, y = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+    med.style.setProperty('--ry', (x * 22).toFixed(2) + 'deg'); med.style.setProperty('--rx', (-y * 22).toFixed(2) + 'deg');
+  }, { passive: true });
+})();
+</script>
 </body>
 </html>
