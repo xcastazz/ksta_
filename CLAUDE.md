@@ -76,7 +76,7 @@ inicio, promo, opiniones, proyectos, manifiesto, servicios, plantillas, paquetes
 - **Ojo:** los proyectos gratis de Supabase se pausan tras 7 días sin uso. Si el panel falla, hay que entrar a supabase.com y reactivarlo.
 
 ### Otras páginas dentro de `public/`
-- `propuestas/<cliente>/`: vistas previas que se muestran al cliente antes de cerrar (ej. `propuestas/maak`, con camión 3D y letreros de carretera; `propuestas/durval``propuestas/durval`, Inversiones Durval S.A.S de Chigorodó, repuestos de motos: desde dic. 2026 es una página sencilla de UN solo archivo (index.html) con efecto liquid glass sobre fondo blanco y verde difuminado; solo información (nosotros, lema, lo que encuentran, marcas, dirección); sin catálogo ni panel por pedido del dueño. Faltan horario, WhatsApp y confirmar la dirección).
+- `propuestas/<cliente>/`: vistas previas que se muestran al cliente antes de cerrar (ej. `propuestas/maak`, con camión 3D y letreros de carretera; `propuestas/durval`, Inversiones Durval S.A.S de Chigorodó, repuestos de motos: desde dic. 2026 es una página sencilla de UN solo archivo (index.html) con efecto liquid glass sobre fondo blanco y verde difuminado; solo información (nosotros, lema, lo que encuentran, marcas, dirección); sin catálogo ni panel por pedido del dueño. Faltan horario, WhatsApp y confirmar la dirección).
 - `auditoria-web/`, `paginas-web/`, `logos/`, `muestras/`: páginas de servicios y ejemplos.
 - `privacidad.html`, `robots.txt`, `sitemap.xml`.
 
