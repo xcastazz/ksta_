@@ -130,6 +130,8 @@ section{padding:110px 0}
 .mapa .pin svg{width:34px;height:34px}
 .mapa .pin::after{content:"";position:absolute;inset:-10px;border-radius:30px;border:2px solid rgba(63,195,26,.45);animation:onda 2.6s ease-out infinite}
 @keyframes onda{from{transform:scale(.85);opacity:1}to{transform:scale(1.5);opacity:0}}
+.mapa-g{width:100%;height:260px;border:0;border-radius:20px;box-shadow:0 10px 30px -12px rgba(30,90,15,.25)}
+.mapa .dir{display:flex;gap:14px;align-items:center}.mapa .dir svg{width:28px;height:28px;color:var(--verde-o);flex:none}.mapa .dir b{display:block;font-size:22px;letter-spacing:-.02em}.mapa .dir span{color:var(--gris)}
 .mapa h3{font-size:clamp(28px,3vw,38px);line-height:1.05;letter-spacing:-.035em;font-weight:700}
 
 .pie{padding:40px 0 60px}
@@ -273,10 +275,9 @@ section{padding:110px 0}
           <li><svg aria-hidden="true"><use href="#i-whatsapp"/></svg><div><small>WhatsApp</small><b><em>Por confirmar</em></b></div></li>
         </ul>
         <div class="mapa vidrio aparece" style="--d:.12s">
-          <svg class="calles" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#3fc31a" stroke-opacity=".22" stroke-width="10" stroke-linecap="round"><path d="M-20 80 C120 60 220 120 420 90"/><path d="M-20 210 C140 190 260 250 420 220"/><path d="M90 -20 C110 120 70 200 120 320"/><path d="M290 -20 C270 100 320 200 280 320"/></g></svg>
-          <span class="pin"><svg aria-hidden="true"><use href="#i-pin"/></svg></span>
-          <h3>Abre el mapa y llega directo.</h3>
-          <a class="btn btn-verde" href="https://www.google.com/maps/search/?api=1&query=Inversiones+Durval+Chigorod%C3%B3" target="_blank" rel="noopener">Abrir en Google Maps<svg aria-hidden="true"><use href="#i-flecha"/></svg></a>
+          <iframe class="mapa-g" title="Mapa: Calle 96 # 96A-03, Chigorodó" src="https://maps.google.com/maps?q=Calle+96+%2396A-03%2C+Chigorod%C3%B3%2C+Antioquia&z=17&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <p class="dir"><svg aria-hidden="true"><use href="#i-pin"/></svg><span><b>Calle 96 # 96A-03</b>Chigorodó, Antioquia</span></p>
+          <a class="btn btn-verde" href="https://www.google.com/maps/search/?api=1&query=Calle+96+%2396A-03%2C+Chigorod%C3%B3%2C+Antioquia" target="_blank" rel="noopener">Abrir en Google Maps<svg aria-hidden="true"><use href="#i-flecha"/></svg></a>
         </div>
       </div>
     </div>
