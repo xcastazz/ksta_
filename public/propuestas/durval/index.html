@@ -134,6 +134,68 @@ section{padding:110px 0}
 .mapa .dir{display:flex;gap:14px;align-items:center}.mapa .dir svg{width:28px;height:28px;color:var(--verde-o);flex:none}.mapa .dir b{display:block;font-size:22px;letter-spacing:-.02em}.mapa .dir span{color:var(--gris)}
 .mapa h3{font-size:clamp(28px,3vw,38px);line-height:1.05;letter-spacing:-.035em;font-weight:700}
 
+/* calidad durval */
+.promesas{margin-top:48px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:18px}
+.prom{padding:32px 28px;display:flex;flex-direction:column;gap:14px;min-height:260px;overflow:hidden}
+.prom i{width:60px;height:60px;border-radius:20px;display:grid;place-items:center;color:var(--verde-o);background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(205,245,185,.7));box-shadow:inset 0 1px 0 #fff,0 8px 18px -8px rgba(40,140,20,.4)}
+.prom i svg{width:30px;height:30px}
+.prom h3{font-size:26px;letter-spacing:-.03em;line-height:1.08;margin-top:auto}
+.prom p{color:var(--gris)}
+.prom.top{background:linear-gradient(160deg,rgba(70,207,30,.85),rgba(31,122,10,.85));color:#fff}
+.prom.top p{color:rgba(255,255,255,.85)}
+.prom.top i{background:rgba(255,255,255,.22);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.prom.top .sello{position:absolute;right:-50px;top:-50px;width:220px;opacity:.16;z-index:0;filter:brightness(10)}
+@media (max-width:980px){.promesas{grid-template-columns:1fr}.prom{min-height:0}}
+
+/* cómo te atendemos */
+.pasos{margin-top:48px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;list-style:none;counter-reset:p}
+.paso{padding:32px 28px;min-height:230px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.paso .n{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:700;color:#fff;background:linear-gradient(180deg,#46cf1e,#2a9e0c);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 24px -8px rgba(42,158,12,.6)}
+.paso h3{font-size:24px;letter-spacing:-.025em;line-height:1.1;margin-top:auto}
+.paso p{color:var(--gris)}
+.paso .fantasma{position:absolute;right:-10px;bottom:-40px;font-size:180px;font-weight:700;letter-spacing:-.06em;color:rgba(63,195,26,.10);z-index:0;line-height:1}
+
+/* contacto */
+.contacto-in{margin-top:48px;display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:start}
+.canales{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.canal{padding:24px;border-radius:26px;display:flex;flex-direction:column;gap:14px;min-height:178px;text-decoration:none;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+a.canal:hover{transform:translateY(-5px)}
+.canal i{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#46cf1e,#2a9e0c);box-shadow:0 10px 22px -8px rgba(42,158,12,.6)}
+.canal i svg{width:26px;height:26px}
+.canal.wa i{background:linear-gradient(180deg,#36d96a,#1aa34a)}
+.canal small{color:var(--gris);font-size:14px;margin-top:auto}
+.canal b{font-size:19px;letter-spacing:-.015em;word-break:break-word}
+.canal em{font-style:normal;color:var(--gris);font-weight:500}
+.canal.grande{grid-column:1/-1;min-height:200px;flex-direction:row;align-items:center;gap:22px}
+.canal.grande i{width:76px;height:76px;border-radius:24px}.canal.grande i svg{width:38px;height:38px}
+.canal.grande b{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.03em}
+.canal.grande span{display:grid;gap:4px}.canal.grande small{margin:0}
+.pedido{padding:34px}
+.pedido h3{font-size:clamp(26px,2.6vw,34px);letter-spacing:-.03em;line-height:1.08}
+.pedido>p{color:var(--gris);margin-top:8px}
+.pedido form{margin-top:22px;display:grid;gap:14px}
+.pedido label{display:grid;gap:6px;font-size:15px;font-weight:600}
+.pedido input,.pedido textarea{font:inherit;font-weight:400;font-size:17px;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.6);color:var(--tinta);box-shadow:inset 0 1px 2px rgba(20,60,10,.06)}
+.pedido input:focus,.pedido textarea:focus{outline:none;border-color:var(--verde);box-shadow:0 0 0 4px rgba(63,195,26,.2)}
+.pedido textarea{min-height:96px;resize:vertical}
+.pedido .btn{justify-content:center}
+.pedido .nota{font-size:13px;color:var(--gris)}
+
+/* botón flotante de WhatsApp */
+.flota{position:fixed;right:20px;bottom:20px;z-index:25;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;text-decoration:none;
+  background:linear-gradient(180deg,#36d96a,#1aa34a);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 16px 34px -10px rgba(26,163,74,.7);transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .4s;opacity:0;transform:scale(.6);pointer-events:none}
+.flota.ver{opacity:1;transform:none;pointer-events:auto}
+.flota:hover{transform:scale(1.06)}
+.flota svg{width:32px;height:32px}
+.flota::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(54,217,106,.5);animation:onda 2.6s ease-out infinite}
+
+/* aviso al copiar */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:30;padding:14px 22px;border-radius:980px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+.toast.ver{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:980px){.pasos{grid-template-columns:1fr}.paso{min-height:0}.contacto-in{grid-template-columns:1fr}}
+@media (max-width:560px){.canales{grid-template-columns:1fr}.canal.grande{flex-direction:column;align-items:flex-start}.pedido{padding:26px 22px}.flota{right:14px;bottom:14px}}
+
 .pie{padding:40px 0 60px}
 .pie-in{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:22px 28px;border-radius:26px}
 .pie-in p{font-size:14px;color:var(--gris)}
@@ -190,6 +252,10 @@ section{padding:110px 0}
   <symbol id="i-reloj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-whatsapp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19L4 20z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2L9 9.5z" stroke-width="1.4"/></symbol>
   <symbol id="i-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-correo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="i-insta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5" stroke-linecap="round"/></symbol>
   <symbol id="i-abajo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
 </svg>
 
@@ -198,7 +264,8 @@ section{padding:110px 0}
   <nav aria-label="Secciones">
     <a href="#somos">Nosotros</a>
     <a href="#encuentras">Repuestos</a>
-    <a class="ir" href="#visitanos">Visítanos</a>
+    <a href="#visitanos">Visítanos</a>
+    <a class="ir" href="#contacto">Contacto</a>
   </nav>
 </header>
 
@@ -213,7 +280,7 @@ section{padding:110px 0}
       <p class="sub aparece" style="--d:.24s">Repuestos, lubricantes y accesorios. Multimarca.</p>
       <div class="acciones aparece" style="--d:.36s">
         <a class="btn btn-verde" href="#visitanos"><svg aria-hidden="true"><use href="#i-pin"/></svg>Cómo llegar</a>
-        <a class="btn btn-vidrio vidrio" href="#encuentras"><span>Qué encuentras</span><svg aria-hidden="true"><use href="#i-flecha"/></svg></a>
+        <a class="btn btn-vidrio vidrio" href="#contacto"><span>Escríbenos</span><svg aria-hidden="true"><use href="#i-flecha"/></svg></a>
       </div>
       <a class="bajar vidrio aparece" style="--d:.5s" href="#somos" aria-label="Bajar a Nosotros"><svg aria-hidden="true"><use href="#i-abajo"/></svg></a>
     </div>
@@ -230,6 +297,18 @@ section{padding:110px 0}
         <span class="orbe" aria-hidden="true"></span>
         <q>¡Emprendiendo hacia el futuro!</q>
         <small>Inversiones Durval S.A.S</small>
+      </div>
+    </div>
+  </section>
+
+  <section id="calidad" aria-labelledby="tCal">
+    <div class="ancho">
+      <h2 class="titulo aparece" id="tCal">Calidad Durval.</h2>
+      <p class="intro aparece" style="--d:.08s">Lo que nos importa cuando te vendemos un repuesto.</p>
+      <div class="promesas">
+        <div class="prom top vidrio aparece"><img class="sello" src="logo-negro.svg?v=2" alt=""><i><svg aria-hidden="true"><use href="#i-escudo"/></svg></i><h3>Repuestos originales y de buena marca</h3><p>Piezas que duran, para que tu moto no vuelva al taller por lo mismo.</p></div>
+        <div class="prom vidrio aparece" style="--d:.1s"><i><svg aria-hidden="true"><use href="#i-moto"/></svg></i><h3>Multimarca</h3><p>AKT, Bajaj, Honda, Yamaha, Suzuki, Hero, TVS, Kymco y más.</p></div>
+        <div class="prom vidrio aparece" style="--d:.2s"><i><svg aria-hidden="true"><use href="#i-chat"/></svg></i><h3>Te asesoramos</h3><p>Si no sabes qué pieza es, nos cuentas y te ayudamos a encontrar la correcta.</p></div>
       </div>
     </div>
   </section>
@@ -265,14 +344,26 @@ section{padding:110px 0}
     </div>
   </div>
 
+  <section id="como" aria-labelledby="tComo">
+    <div class="ancho">
+      <h2 class="titulo aparece" id="tComo">Así de fácil.</h2>
+      <p class="intro aparece" style="--d:.08s">Pides tu repuesto en tres pasos, sin dar vueltas.</p>
+      <ol class="pasos">
+        <li class="paso vidrio aparece"><span class="fantasma" aria-hidden="true">1</span><span class="n">1</span><h3>Cuéntanos qué moto tienes</h3><p>Marca, modelo y cilindraje. Si tienes la pieza vieja, mándanos una foto.</p></li>
+        <li class="paso vidrio aparece" style="--d:.1s"><span class="fantasma" aria-hidden="true">2</span><span class="n">2</span><h3>Te confirmamos precio y existencia</h3><p>Te respondemos por WhatsApp con lo que tenemos para tu moto.</p></li>
+        <li class="paso vidrio aparece" style="--d:.2s"><span class="fantasma" aria-hidden="true">3</span><span class="n">3</span><h3>Pasas por él</h3><p>Te lo apartamos y lo recoges en el almacén, en Chigorodó.</p></li>
+      </ol>
+    </div>
+  </section>
+
   <section id="visitanos" aria-labelledby="tVisita">
     <div class="ancho">
       <h2 class="titulo aparece" id="tVisita">Te esperamos en Chigorodó.</h2>
       <div class="visita-in">
         <ul class="datos vidrio aparece">
           <li><svg aria-hidden="true"><use href="#i-pin"/></svg><div><small>Dirección</small><b>Calle 96 # 96A-03, Chigorodó</b> <em>(por confirmar)</em></div></li>
-          <li><svg aria-hidden="true"><use href="#i-reloj"/></svg><div><small>Horario</small><b><em>Por confirmar</em></b></div></li>
-          <li><svg aria-hidden="true"><use href="#i-whatsapp"/></svg><div><small>WhatsApp</small><b><em>Por confirmar</em></b></div></li>
+          <li><svg aria-hidden="true"><use href="#i-reloj"/></svg><div><small>Horario</small><b data-dato="horario"></b></div></li>
+          <li><svg aria-hidden="true"><use href="#i-whatsapp"/></svg><div><small>WhatsApp</small><b data-dato="wa"></b></div></li>
         </ul>
         <div class="mapa vidrio aparece" style="--d:.12s">
           <iframe class="mapa-g" title="Mapa: Calle 96 # 96A-03, Chigorodó" src="https://maps.google.com/maps?q=Calle+96+%2396A-03%2C+Chigorod%C3%B3%2C+Antioquia&z=17&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -282,7 +373,36 @@ section{padding:110px 0}
       </div>
     </div>
   </section>
+  <section id="contacto" aria-labelledby="tCont">
+    <div class="ancho">
+      <h2 class="titulo aparece" id="tCont">Hablemos.</h2>
+      <p class="intro aparece" style="--d:.08s">Escríbenos, llámanos o pasa por el almacén. Te ayudamos a encontrar lo que necesitas.</p>
+      <div class="contacto-in">
+        <div class="canales">
+          <a class="canal grande wa vidrio aparece" data-canal="wa" target="_blank" rel="noopener"><i><svg aria-hidden="true"><use href="#i-whatsapp"/></svg></i><span><small>WhatsApp</small><b data-dato="wa"></b></span></a>
+          <a class="canal vidrio aparece" data-canal="tel" style="--d:.06s"><i><svg aria-hidden="true"><use href="#i-tel"/></svg></i><small>Llámanos</small><b data-dato="tel"></b></a>
+          <a class="canal vidrio aparece" data-canal="correo" style="--d:.12s"><i><svg aria-hidden="true"><use href="#i-correo"/></svg></i><small>Correo</small><b data-dato="correo"></b></a>
+          <a class="canal vidrio aparece" data-canal="insta" target="_blank" rel="noopener" style="--d:.18s"><i><svg aria-hidden="true"><use href="#i-insta"/></svg></i><small>Instagram</small><b data-dato="insta"></b></a>
+          <a class="canal vidrio aparece" href="#visitanos" style="--d:.24s"><i><svg aria-hidden="true"><use href="#i-pin"/></svg></i><small>Almacén</small><b>Calle 96 # 96A-03</b></a>
+        </div>
+        <div class="pedido vidrio aparece" style="--d:.1s">
+          <h3>Pide tu repuesto.</h3>
+          <p>Llena esto y te llega listo a nuestro WhatsApp.</p>
+          <form id="pedido" novalidate>
+            <label>Tu nombre<input name="nombre" autocomplete="name" required placeholder="Ej. Carlos"></label>
+            <label>Tu moto<input name="moto" required placeholder="Ej. Bajaj Pulsar 180, 2019"></label>
+            <label>¿Qué necesitas?<textarea name="repuesto" required placeholder="Ej. Pastillas de freno delanteras"></textarea></label>
+            <button class="btn btn-verde" type="submit"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg>Enviar por WhatsApp</button>
+            <p class="nota" id="pedNota" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
+
+<a class="flota" id="flota" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg></a>
+<div class="toast vidrio" id="toast" role="status"></div>
 
 <footer class="pie">
   <div class="ancho">
@@ -290,11 +410,44 @@ section{padding:110px 0}
       <p><strong>Inversiones Durval S.A.S</strong>, Chigorodó, Antioquia</p>
       <p>Vista previa por <a href="https://kstastudio.com">KstaStudio_</a></p>
     </div>
-    <p class="aviso">Propuesta de diseño. La dirección, el horario y el WhatsApp se ajustan con los datos del negocio.</p>
+    <p class="aviso">Propuesta de diseño. La dirección, el horario, el WhatsApp, el teléfono, el correo y el Instagram se ajustan con los datos del negocio.</p>
   </div>
 </footer>
 
 <script>
+// Datos del negocio: llénalos aquí y toda la página se actualiza sola.
+const NEGOCIO = {
+  wa: '',        // solo números con 57, ej. '573001234567'
+  tel: '',       // ej. '6048281234' o un celular
+  correo: '',    // ej. 'contacto@durval.com'
+  insta: '',     // usuario sin @, ej. 'inversionesdurval'
+  horario: ''    // ej. 'Lunes a sábado, 7:30 a. m. a 6:30 p. m.'
+};
+(() => {
+  const N = NEGOCIO, pc = '<em>Por confirmar</em>', esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const bonitoTel = n => { const d = n.replace(/\D/g, '').replace(/^57(?=\d{10}$)/, ''); return d.length === 10 ? d.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3') : d; };
+  const ver = { wa: N.wa && bonitoTel(N.wa), tel: N.tel && bonitoTel(N.tel), correo: N.correo, insta: N.insta && '@' + N.insta, horario: N.horario };
+  document.querySelectorAll('[data-dato]').forEach(el => { const v = ver[el.dataset.dato]; el.innerHTML = v ? esc(v) : pc; });
+  const wa = t => 'https://wa.me/' + N.wa.replace(/\D/g, '') + (t ? '?text=' + encodeURIComponent(t) : '');
+  const enlace = { wa: N.wa && wa('Hola, Inversiones Durval. Quiero preguntar por un repuesto.'), tel: N.tel && 'tel:' + N.tel.replace(/\D/g, ''), correo: N.correo && 'mailto:' + N.correo, insta: N.insta && 'https://instagram.com/' + N.insta };
+  const toast = document.getElementById('toast'); let tt;
+  const avisa = t => { toast.textContent = t; toast.classList.add('ver'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('ver'), 2600); };
+  document.querySelectorAll('[data-canal]').forEach(a => {
+    const h = enlace[a.dataset.canal];
+    if (h) a.href = h; else { a.href = '#contacto'; a.addEventListener('click', e => { e.preventDefault(); avisa('Este dato lo agregamos pronto.'); }); }
+  });
+  const flota = document.getElementById('flota');
+  if (N.wa) { flota.href = enlace.wa; addEventListener('scroll', () => flota.classList.toggle('ver', scrollY > innerHeight * .6), { passive: true }); } else flota.remove();
+  document.getElementById('pedido').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target, nota = document.getElementById('pedNota');
+    const falta = [...f.elements].find(x => x.required && !x.value.trim());
+    if (falta) { nota.textContent = 'Completa este campo: ' + falta.closest('label').firstChild.textContent.trim() + '.'; falta.focus(); return; }
+    const txt = 'Hola, Inversiones Durval. Soy ' + f.nombre.value.trim() + '.\nMi moto: ' + f.moto.value.trim() + '.\nNecesito: ' + f.repuesto.value.trim() + '.';
+    if (!N.wa) { nota.textContent = 'Así quedaría tu mensaje (el WhatsApp del almacén se agrega pronto): ' + txt.replace(/\n/g, ' '); return; }
+    nota.textContent = ''; open(wa(txt), '_blank', 'noopener');
+  });
+})();
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('ya'); io.unobserve(e.target); } }), { threshold: .12 });
