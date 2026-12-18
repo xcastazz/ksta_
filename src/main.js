@@ -152,8 +152,8 @@ if (matchMedia('(max-width: 720px)').matches) {
 document.body.dataset.chapter = active;
 onScroll();
 
-// 3D scene (lazy so the page paints first)
-if (!LITE) import('./scene.js').then(({ initScene }) => initScene(document.getElementById('scene3d'), () => (quoteStep >= 0 ? `q${quoteStep}` : active)));
+// Fondo: aurora de líneas animada
+import('./aurora.js').then(({ initAurora }) => initAurora(document.getElementById('aurora')));
 
 // 3D tilt + glare on cards
 if (matchMedia('(hover: hover)').matches) {

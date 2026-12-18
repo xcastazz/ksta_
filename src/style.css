@@ -1,5 +1,5 @@
 :root {
-  --bg: #07040d;
+  --bg: #09070d;
   --purple: #8b5cf6;
   --purple-2: #a855f7;
   --violet: #c084fc;
@@ -42,6 +42,9 @@ svg { width: 100%; height: 100%; display: block; }
 body[data-chapter="manifiesto"] .bg { filter: hue-rotate(25deg); }
 body[data-chapter="paquetes"] .bg { filter: hue-rotate(-20deg) brightness(1.15); }
 body[data-chapter="proceso"] .bg { filter: hue-rotate(35deg); }
+.aurora { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+.orb { opacity: .1 !important; }
+.grid { display: none; }
 .scene3d { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
 
 .progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60; }
