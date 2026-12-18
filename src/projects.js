@@ -65,11 +65,11 @@ export const PROJECTS = [
     tags: ['Web 3D', 'Bienes raíces', 'Videos'],
   },
   {
-    name: 'MAEVO',
-    url: 'https://catalogo.jc-casta00.workers.dev/#catalogo',
-    domain: 'catalogo.maevo', shot: '/shots/maevo.webp',
-    type: 'Catálogo digital',
-    desc: '“Tu mundo, más conectado.” Catálogo de productos rápido y moderno, pensado para mostrar y vender desde el celular.',
-    tags: ['Web', 'Catálogo', 'Diseño UI'],
+    name: 'Inversiones Durval',
+    url: 'https://kstastudio.com/propuestas/durval/',
+    domain: 'inversionesdurval', shot: '/shots/durval.webp',
+    type: 'Web de negocio',
+    desc: 'Repuestos para motos en Chigorodó. Página con efecto de vidrio, marcas, mapa con la dirección y pedido de repuestos directo a WhatsApp.',
+    tags: ['Web', 'Diseño UI', 'WhatsApp'],
   },
 ];
