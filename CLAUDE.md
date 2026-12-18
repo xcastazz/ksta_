@@ -212,6 +212,6 @@ Proyecto Remotion (React) para reels verticales 1080×1920 a 30 fps.
 
 - **Laura:** imágenes en alta calidad, revisar textos en inglés y dominio propio.
 - **MAAK:** corregir en el panel el precio del cliente a $600.000 y añadir el nombre y teléfono del contacto.
-- **KstaStudio:** testimonios reales (nunca inventados) y más proyectos en el portafolio.
+- **KstaStudio:** testimonios reales (nunca inventados). Portafolio actualizado en dic. 2026 con 9 proyectos (capturas en `public/shots/`).
 
 > **Soluciones Legales** se eliminó por completo en dic. 2026 a pedido del dueño (página, base de datos, archivos, vista previa, portafolio y carpetas). No volver a mencionarla ni usarla como ejemplo.
