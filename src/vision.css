@@ -951,3 +951,31 @@ body:not([data-view="inicio"]) main { padding-top: 2rem; }
 .tier-top .pill { white-space: nowrap; font-size: .7rem; font-weight: 700; line-height: 1; padding: .38rem .7rem; border-radius: 999px; background: rgba(168, 85, 247, .16); border: 1px solid rgba(192, 132, 252, .35); color: #e9d5ff; }
 .choice.tier.feat .tier-top .pill { background: linear-gradient(90deg, #7c3aed, #c026d3); border-color: transparent; color: #fff; }
 .tier-top b { line-height: 1.2; }
+
+/* ---------- Portada 2027: aurora + tipografía ligera ---------- */
+.hero-eyebrow { color: #d9ccff !important; font-weight: 500; font-size: 1.05rem !important; letter-spacing: 0 !important; text-transform: none !important; }
+.hero .hero-title { font-weight: 500; letter-spacing: -0.045em !important; line-height: 1.02; margin: 1.1rem 0 1.6rem; color: #f3efff; }
+.hero-title .lav { color: #b69cff; }
+.hero-sub { font-size: clamp(1.1rem, 1.5vw, 1.35rem) !important; line-height: 1.65; color: #c9c0dc !important; max-width: 34ch; }
+.btn.btn-lav, .btn.btn-lav:hover { background: #b69cff !important; color: #150a26 !important; font-weight: 650; box-shadow: 0 10px 40px -8px rgba(182,156,255,.55) !important; }
+.btn.btn-lav:hover { background: #c9b6ff !important; transform: translateY(-2px); }
+.hero .hero-cta .btn { padding: 1.05rem 1.9rem; font-size: 1.05rem; }
+.hero-from b { font-weight: 700; }
+@media (min-width: 1100px) {
+  .hero { padding-right: 46%; }
+  .hero .hero-title { font-size: clamp(3.4rem, 5.6vw, 6rem); }
+  .hero-visual { width: 44%; right: 1%; }
+  .hv-desk { width: 82%; top: 10%; border-radius: 22px; border: 1px solid rgba(255,255,255,.18); background: rgba(20,12,34,.7); backdrop-filter: blur(10px); padding: 0 10px 10px; box-shadow: 0 50px 140px -20px rgba(124,58,237,.5), inset 0 1px 0 rgba(255,255,255,.12); transform: perspective(1600px) rotateY(-9deg) rotateX(5deg) rotateZ(-3deg); animation: hvFloat 9s ease-in-out infinite; }
+  .hv-desk img { border-radius: 10px; }
+  .hv-bar { background: none; padding: 12px 6px; font-size: .95rem; color: #d9ccff; position: relative; }
+  .hv-bar i { background: rgba(255,255,255,.25) !important; width: 10px; height: 10px; }
+  .hv-bar span { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; }
+  .hv-phone { width: 29%; right: 0; bottom: 8%; border-radius: 30px; border: 7px solid #22173a; transform: rotate(5deg); box-shadow: 0 40px 100px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.1); animation: hvFloat2 7s ease-in-out infinite; }
+  .hv-shine { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.14) 48%, transparent 60%); background-size: 260% 100%; animation: hvShine 7s ease-in-out infinite; }
+  .hv-cap { position: absolute; left: 8%; bottom: -2%; display: flex; align-items: center; gap: 14px; color: #c9c0dc; font-size: .98rem; margin: 0; }
+  .hv-cap::before { content: ""; width: 34px; height: 1px; background: #b69cff; }
+}
+@keyframes hvFloat { 50% { translate: 0 -12px; } }
+@keyframes hvFloat2 { 50% { translate: 0 10px; } }
+@keyframes hvShine { 0%, 55% { background-position: 130% 0; } 100% { background-position: -130% 0; } }
+@media (prefers-reduced-motion: reduce) { .hv-desk, .hv-phone, .hv-shine { animation: none !important; } }
