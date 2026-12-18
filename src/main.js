@@ -9,11 +9,12 @@ import { initPlanner } from './planner.js';
 import { WHATSAPP_NUMBER, HAS_WHATSAPP, EMAIL, INSTAGRAM } from './config.js';
 
 // Render services & packages
-document.getElementById('services').innerHTML = services.filter((s) => ['code', 'brand', 'search'].includes(s.icon)).sort((x, y) => ['code', 'brand', 'search'].indexOf(x.icon) - ['code', 'brand', 'search'].indexOf(y.icon)).map((s, i) => `
-  <article class="service glass reveal ${['code', 'brand', 'search'].includes(s.icon) ? '' : 'soon'}" style="--d:${i * 90}ms">
-    <div class="icon">${icons[s.icon]}</div>${['code', 'brand', 'search'].includes(s.icon) ? '<span class="soon-tag on">Disponible</span>' : '<span class="soon-tag">Próximamente</span>'}
+const SVC = ['code', 'grid', 'bolt', 'brand', 'search'];
+document.getElementById('services').innerHTML = services.filter((s) => SVC.includes(s.icon)).sort((x, y) => SVC.indexOf(x.icon) - SVC.indexOf(y.icon)).map((s, i) => `
+  <article class="service glass reveal " style="--d:${i * 90}ms">
+    <div class="icon">${icons[s.icon]}</div>
     <h3>${s.title}</h3>
-    <ul>${s.items.map((it) => `<li>${it}</li>`).join('')}</ul>${s.price ? `<p class="svc-price"><b>${s.price}</b> pago único</p>` : ''}${s.cta ? `<a class="btn btn-sm svc-cta" href="${s.cta.href}">${s.cta.label}</a> ` : ''}${s.sample ? `<a class="svc-sample" href="${s.sample}" target="_blank" rel="noopener">Ver ejemplo en PDF</a>` : ''}
+    <ul>${s.items.map((it) => `<li>${it}</li>`).join('')}</ul>${s.price ? `<p class="svc-price"><b>${s.price}</b>${s.price.startsWith('Desde') ? '' : ' pago único'}</p>` : ''}${s.cta ? `<a class="btn btn-sm svc-cta" href="${s.cta.href}">${s.cta.label}</a> ` : ''}${s.sample ? `<a class="svc-sample" href="${s.sample}" target="_blank" rel="noopener">Ver ejemplo en PDF</a>` : ''}
   </article>`).join('');
 
 // Plans by category (tabs) + combo

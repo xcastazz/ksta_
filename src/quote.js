@@ -8,7 +8,7 @@ import { CATS, CAT_ORDER, CAT_SOON, COMBO, findTier, tierPrice, priceHTML, fromV
 
 export const SERVICES = {
   branding: { label: 'Logo e imagen', icon: 'brand', desc: 'Tu logo, tus colores y todo lo que hace que la gente reconozca tu negocio.' },
-  web: { label: 'Página web', icon: 'code', desc: 'Tu negocio en internet, abierto las 24 horas, para que te encuentren desde el celular.' },
+  web: { label: 'Página web o sistema', icon: 'code', desc: 'Una página para que te encuentren, o un sistema a la medida para manejar tu negocio.' },
   audiovisual: { label: 'Fotos y videos', icon: 'video', desc: 'Fotos y videos bonitos de tus productos o de tu negocio.' },
   marketing: { label: 'Publicidad en redes', icon: 'megaphone', desc: 'Publicaciones y anuncios en Facebook e Instagram para que más gente te conozca.' },
   print: { label: 'Avisos e impresos', icon: 'sign', desc: 'Letreros, pendones, volantes y todo lo que va impreso para tu local.' },

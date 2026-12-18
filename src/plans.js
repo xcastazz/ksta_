@@ -7,8 +7,8 @@ import { buildQuote } from './pricing.js';
 // =========================================================
 export const CATS = {
   web: {
-    label: 'Página web', icon: 'code',
-    desc: 'Tu negocio abierto en internet las 24 horas, para que te encuentren desde el celular.',
+    label: 'Páginas y sistemas', icon: 'code',
+    desc: 'Desde una página sencilla hasta un sistema completo con panel y usuarios.',
     services: ['web'],
     tiers: [
       { id: 'web-basica', name: 'Página sencilla', tag: 'Para empezar', services: ['web'],
@@ -20,6 +20,9 @@ export const CATS = {
       { id: 'web-tienda', name: 'Tienda en internet', tag: 'Vende de día y de noche', services: ['web'],
         items: ['Tus productos con fotos y precios', 'Tus clientes pagan con tarjeta o PSE', 'Tú mismo cambias productos y precios fácilmente', 'Tu propia dirección en internet por 1 año', 'Botón de WhatsApp'],
         details: { web: { tipo: 'Tienda virtual', funciones: ['Pagos en línea', 'Panel administrativo', 'Botón de WhatsApp'], dominio: 'No, necesito uno' } } },
+      { id: 'web-sistema', name: 'Sistema a la medida', tag: 'Software', services: ['web'],
+        items: ['Un programa hecho solo para tu negocio', 'Panel privado con usuarios y claves', 'Pedidos, guías, inventario, citas o clientes', 'Avisos y reportes automáticos', 'Tu propia dirección en internet por 1 año'],
+        details: { web: { tipo: 'Sistema / software a medida', funciones: ['Panel administrativo', 'Formulario de contacto'], dominio: 'No, necesito uno' } } },
     ],
   },
   diseno: {

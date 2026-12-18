@@ -9,7 +9,15 @@ const allServices = [
   },
   {
     icon: 'code', title: 'Páginas web',
-    items: ['Tu negocio en internet, visible desde el celular', 'Catálogo con tus productos y precios', 'Tienda para vender y cobrar por internet', 'Que tus clientes pidan citas o te escriban', 'Programas a la medida de tu negocio', 'Te la mantengo siempre funcionando'],
+    items: ['Tu negocio en internet, visible desde el celular', 'Catálogo con tus productos y precios', 'Tienda para vender y cobrar por internet', 'Que tus clientes pidan citas o te escriban', 'Rápida y fácil de encontrar en Google', 'Te la mantenemos siempre funcionando'],
+  },
+  {
+    icon: 'grid', title: 'Sistemas a la medida', price: 'Desde $1.690.000',
+    items: ['Un programa hecho solo para tu negocio', 'Panel privado con usuarios y claves para tu equipo', 'Pedidos, guías de envío, inventario, citas o clientes en un solo lugar', 'Funciona desde el celular y el computador', 'Reportes y descargas en Excel'],
+  },
+  {
+    icon: 'bolt', title: 'Automatizaciones e inteligencia artificial',
+    items: ['Que tu sistema avise solo por WhatsApp o correo', 'Formularios que llegan ordenados a tu panel', 'La IA lee mensajes o listas y llena los datos por ti', 'Conectamos tu página con las herramientas que ya usas', 'Menos trabajo repetido, menos errores'],
   },
   {
     icon: 'video', title: 'Fotos y videos',

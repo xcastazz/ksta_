@@ -8,7 +8,7 @@ Este archivo lo lee Claude Code (u otra IA) al abrir el repositorio. Explica **q
 
 ## 1. Quién es y cómo le gusta trabajar
 
-- **KstaStudio_** es el estudio creativo de **Jerónimo Castañeda Velásquez**, en Medellín (Colombia): páginas web, logos, PDFs comerciales, videos y reels para negocios.
+- **KstaStudio_** es la empresa de software de **Jerónimo Castañeda Velásquez**, en Medellín (Colombia). Desde dic. 2026 se presenta como empresa de software con **especialidad en software web**: páginas, sistemas a la medida con panel, apps y automatizaciones (también logos, PDFs, videos y reels).
 - Usuario de GitHub: `xcastazz`. Correo del estudio: kstastudio@gmail.com. Correo para entrar al panel admin: jc.casta00@gmail.com.
 - Contacto público (está en `src/config.js`): WhatsApp **573116390334**, Instagram **@kstastudio_**.
 
